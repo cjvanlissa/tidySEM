@@ -175,12 +175,18 @@ sem_graph_svg <- function(
   dx <- max(diff(xr), 1e-6); dy <- max(diff(yr), 1e-6)
   sx <- (width - 2 * padding) / dx
   sy <- (height - 2 * padding) / dy
-  # Uniform scale ensures circles remain circular and angles are preserved.
-  scale <- min(sx, sy)
-  xoff <- (width - dx * scale) / 2
-  yoff <- (height - dy * scale) / 2
-  X <- function(v) xoff + (v - xr[1]) * scale
-  Y <- function(v) height - (yoff + (v - yr[1]) * scale)
+  if (!identical(graph$fix_coord, FALSE)) {
+    # Uniform scale matches coord_fixed() and keeps circles circular.
+    scale_x <- scale_y <- min(sx, sy)
+    xoff <- (width - dx * scale_x) / 2
+    yoff <- (height - dy * scale_y) / 2
+  } else {
+    scale_x <- sx
+    scale_y <- sy
+    xoff <- yoff <- padding
+  }
+  X <- function(v) xoff + (v - xr[1]) * scale_x
+  Y <- function(v) height - (yoff + (v - yr[1]) * scale_y)
 
   value <- function(df, i, nm, default) {
     if (!nm %in% names(df)) return(default)
@@ -196,6 +202,12 @@ sem_graph_svg <- function(
            "3" = "2,3", "dotted" = "2,3", "4" = "6,3,2,3", "dotdash" = "6,3,2,3",
            "5" = "10,3", "longdash" = "10,3", "6" = "10,3,2,3",
            "twodash" = "10,3,2,3", "none")
+  }
+  stroke_width <- function(v) {
+    value <- suppressWarnings(as.numeric(v))
+    if (length(value) != 1L || !is.finite(value) || value < 0)
+      return(.5 * 96 / 25.4)
+    value * 96 / 25.4
   }
   sel <- function(kind, id) {
     if (!is.null(selected) && identical(selected$type, kind) &&
@@ -263,6 +275,7 @@ sem_graph_svg <- function(
   edge_tags <- list()
   variance_tags <- list()
   edge_label_tags <- list()
+  node_label_tags <- list()
   if (nrow(paths)) {
     paths <- paths[order(paths$.sem_id, paths$.sem_t), , drop = FALSE]
     groups <- split(seq_len(nrow(paths)), factor(paths$.sem_id,
@@ -275,13 +288,13 @@ sem_graph_svg <- function(
       d <- paste0("M ", sprintf("%.6f %.6f", X(pts$x[1]), Y(pts$y[1])),
                   paste0(" L ", sprintf("%.6f %.6f", X(pts$x[-1]), Y(pts$y[-1])), collapse = ""))
       stroke <- alias(edge_labels, j, "colour", "color", "#64748b")
-      lw <- alias(edge_labels, j, "linewidth", "size", 1)
+      lw <- stroke_width(alias(edge_labels, j, "linewidth", "size", .5))
       ar <- as.character(value(edge_labels, j, "arrow", "none"))
       marker <- paste0("sem-arrow-", key)
       if (ar %in% c("first", "last", "both")) {
         defs[[length(defs) + 1L]] <- htmltools::tags$marker(
           id = marker, viewBox = "0 0 10 10", refX = 9, refY = 5,
-          markerWidth = 7, markerHeight = 7, orient = "auto-start-reverse",
+          markerWidth = 9.6, markerHeight = 9.6, orient = "auto-start-reverse",
           markerUnits = "userSpaceOnUse",
           htmltools::tags$path(d = "M 0 0 L 10 5 L 0 10 z", fill = stroke))
       }
@@ -312,8 +325,7 @@ sem_graph_svg <- function(
       } else {
         edge_tags[[length(edge_tags) + 1L]] <- edge_group
       }
-      # Draw labels last, above nodes and variance loops. Keep the
-      # semantic edge ID on the label for selection and hit testing.
+      # Keep the semantic edge ID on each label for selection and hit testing.
       lab <- label_tag(edge_labels, j, "edge")
       if (!is.null(lab)) {
         edge_label_tags[[length(edge_label_tags) + 1L]] <-
@@ -325,17 +337,20 @@ sem_graph_svg <- function(
 
   node_tags <- lapply(seq_len(nrow(nodes)), function(i) {
     cx <- X(nodes$x[i]); cy <- Y(nodes$y[i])
-    w <- (nodes$node_xmax[i] - nodes$node_xmin[i]) * scale
-    h <- (nodes$node_ymax[i] - nodes$node_ymin[i]) * scale
+    w <- (nodes$node_xmax[i] - nodes$node_xmin[i]) * scale_x
+    h <- (nodes$node_ymax[i] - nodes$node_ymin[i]) * scale_y
     style <- list(
       fill = value(nodes, i, "fill", "white"),
       stroke = alias(nodes, i, "colour", "color", "black"),
-      `stroke-width` = alias(nodes, i, "linewidth", "size", 1),
+      `stroke-width` = stroke_width(alias(nodes, i, "linewidth", "size", .5)),
       `stroke-dasharray` = dash(value(nodes, i, "linetype", 1)),
       opacity = value(nodes, i, "alpha", 1),
       `vector-effect` = "non-scaling-stroke")
     if (as.character(nodes$shape[i]) == "none") {
-      shape <- NULL
+      shape <- htmltools::tags$rect(
+        x = cx-w/2, y = cy-h/2, width = w, height = h,
+        fill = "transparent", stroke = "transparent",
+        `pointer-events` = "all", class = "sem-node-hit")
     } else if (as.character(nodes$shape[i]) %in% c("oval", "ellipse")) {
       shape <- do.call(htmltools::tags$ellipse,
                        c(list(cx = cx, cy = cy, rx = w/2, ry = h/2), style))
@@ -344,30 +359,23 @@ sem_graph_svg <- function(
                        c(list(x = cx-w/2, y = cy-h/2, width = w, height = h), style))
     }
     j <- match(nodes$.sem_id[i], node_labels$.sem_id)
-    outline <- if (as.character(nodes$shape[i]) == "none") {
-      NULL
-    } else if (as.character(nodes$shape[i]) %in% c("oval", "ellipse")) {
-      htmltools::tags$ellipse(cx = cx, cy = cy, rx = w/2, ry = h/2,
-                              fill = "none", stroke = alias(nodes, i, "colour", "color", "black"),
-                              `stroke-width` = alias(nodes, i, "linewidth", "size", 1),
-                              `vector-effect` = "non-scaling-stroke", `pointer-events` = "none", class = "sem-node-outline")
-    } else {
-      htmltools::tags$rect(x = cx-w/2, y = cy-h/2, width = w, height = h,
-                           fill = "none", stroke = alias(nodes, i, "colour", "color", "black"),
-                           `stroke-width` = alias(nodes, i, "linewidth", "size", 1),
-                           `vector-effect` = "non-scaling-stroke", `pointer-events` = "none", class = "sem-node-outline")
+    if (!is.na(j)) {
+      node_label_tags[[length(node_label_tags) + 1L]] <-
+        htmltools::tags$g(
+          class = "sem-node-label",
+          `data-node-label` = nodes$.sem_id[i],
+          label_tag(node_labels, j, "node"))
     }
     htmltools::tags$g(
       class = paste("sem-node", sel("node", nodes$.sem_id[i])),
-      `data-node` = nodes$.sem_id[i],
-      shape, if (!is.na(j)) label_tag(node_labels, j, "node") else NULL,
-      outline)
+      `data-node` = nodes$.sem_id[i], shape)
   })
 
   htmltools::tags$svg(
     xmlns = "http://www.w3.org/2000/svg",
     viewBox = sprintf("0 0 %g %g", width, height),
-    id = "sem-editor-svg", `data-sem-scale` = scale,
+    id = "sem-editor-svg", `data-sem-scale-x` = scale_x,
+    `data-sem-scale-y` = scale_y,
     width = "100%", height = "100%", preserveAspectRatio = "xMidYMid meet",
     htmltools::tags$defs(defs),
     htmltools::tags$style(htmltools::HTML(
@@ -375,8 +383,9 @@ sem_graph_svg <- function(
     htmltools::tags$script(htmltools::HTML(
       "(function(){var s=document.currentScript.closest('svg'); if(!s)return; s.addEventListener('pointerdown',function(e){var hit=e.target.closest('.sem-node, .sem-edge-hit'); if(!hit)return; var group=hit.closest('.sem-node, .sem-edge-group'); if(!group)return; s.querySelectorAll('.sem-selected').forEach(function(el){el.classList.remove('sem-selected');}); group.classList.add('sem-selected'); var node=group.classList.contains('sem-node'); var id=Number(node?group.dataset.node:hit.dataset.edge); if(window.Shiny&&typeof Shiny.setInputValue==='function'){Shiny.setInputValue(node?'selected_node':'selected_edge',id,{priority:'event'});} s.dispatchEvent(new CustomEvent('sem-select',{bubbles:true,detail:{type:node?'node':'edge',index:id}}));});})();")),
     htmltools::tags$g(edge_tags),
-    htmltools::tags$g(node_tags),
     htmltools::tags$g(variance_tags),
-    htmltools::tags$g(edge_label_tags)
+    htmltools::tags$g(edge_label_tags),
+    htmltools::tags$g(node_tags),
+    htmltools::tags$g(node_label_tags)
   )
 }
