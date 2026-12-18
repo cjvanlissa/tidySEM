@@ -334,7 +334,9 @@ sem_graph_svg <- function(
       `stroke-dasharray` = dash(value(nodes, i, "linetype", 1)),
       opacity = value(nodes, i, "alpha", 1),
       `vector-effect` = "non-scaling-stroke")
-    if (as.character(nodes$shape[i]) %in% c("oval", "ellipse")) {
+    if (as.character(nodes$shape[i]) == "none") {
+      shape <- NULL
+    } else if (as.character(nodes$shape[i]) %in% c("oval", "ellipse")) {
       shape <- do.call(htmltools::tags$ellipse,
                        c(list(cx = cx, cy = cy, rx = w/2, ry = h/2), style))
     } else {
@@ -342,19 +344,24 @@ sem_graph_svg <- function(
                        c(list(x = cx-w/2, y = cy-h/2, width = w, height = h), style))
     }
     j <- match(nodes$.sem_id[i], node_labels$.sem_id)
+    outline <- if (as.character(nodes$shape[i]) == "none") {
+      NULL
+    } else if (as.character(nodes$shape[i]) %in% c("oval", "ellipse")) {
+      htmltools::tags$ellipse(cx = cx, cy = cy, rx = w/2, ry = h/2,
+                              fill = "none", stroke = alias(nodes, i, "colour", "color", "black"),
+                              `stroke-width` = alias(nodes, i, "linewidth", "size", 1),
+                              `vector-effect` = "non-scaling-stroke", `pointer-events` = "none", class = "sem-node-outline")
+    } else {
+      htmltools::tags$rect(x = cx-w/2, y = cy-h/2, width = w, height = h,
+                           fill = "none", stroke = alias(nodes, i, "colour", "color", "black"),
+                           `stroke-width` = alias(nodes, i, "linewidth", "size", 1),
+                           `vector-effect` = "non-scaling-stroke", `pointer-events` = "none", class = "sem-node-outline")
+    }
     htmltools::tags$g(
       class = paste("sem-node", sel("node", nodes$.sem_id[i])),
       `data-node` = nodes$.sem_id[i],
       shape, if (!is.na(j)) label_tag(node_labels, j, "node") else NULL,
-      if (as.character(nodes$shape[i]) %in% c("oval", "ellipse"))
-        htmltools::tags$ellipse(cx = cx, cy = cy, rx = w/2, ry = h/2,
-                                fill = "none", stroke = alias(nodes, i, "colour", "color", "black"),
-                                `stroke-width` = alias(nodes, i, "linewidth", "size", 1),
-                                `vector-effect` = "non-scaling-stroke", `pointer-events` = "none", class = "sem-node-outline")
-      else htmltools::tags$rect(x = cx-w/2, y = cy-h/2, width = w, height = h,
-                                fill = "none", stroke = alias(nodes, i, "colour", "color", "black"),
-                                `stroke-width` = alias(nodes, i, "linewidth", "size", 1),
-                                `vector-effect` = "non-scaling-stroke", `pointer-events` = "none", class = "sem-node-outline"))
+      outline)
   })
 
   htmltools::tags$svg(

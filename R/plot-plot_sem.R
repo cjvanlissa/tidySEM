@@ -1682,7 +1682,7 @@ match.call.defaults <- function(...) {
   }
 
   is_rect <- !is.na(df$shape) &
-    df$shape %in% c("rect", "none")
+    df$shape == "rect"
 
   if (any(is_rect)) {
 
