@@ -39,7 +39,6 @@ the edited graph; clicking \strong{Cancel} returns \code{NULL}.
 }
 \examples{
 \dontrun{
-  # graph is an existing sem_graph object
   graph <- prepare_graph(
   edges = data.frame(from = "x", to = "y"),
   layout = matrix(c("x", "y")))
