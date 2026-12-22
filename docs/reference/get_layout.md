@@ -61,3 +61,60 @@ There are three ways to generate a layout:
     clipboard (see Example 4)
 
 ## Examples
+
+``` r
+# Example 1
+get_layout("c", NA,  "d",
+           NA,  "e", NA, rows = 2)
+#>      [,1] [,2] [,3]
+#> [1,] "c"  NA   "d" 
+#> [2,] NA   "e"  NA  
+#> attr(,"class")
+#> [1] "layout_matrix" "matrix"        "array"        
+
+# Example 2
+library(lavaan)
+fit <- cfa(' visual  =~ x1 + x2 + x3 ',
+           data = HolzingerSwineford1939[1:50, ])
+#> Warning: lavaan->lav_object_post_check():  
+#>    some estimated ov variances are negative
+get_layout(fit)
+#>   x y   name
+#> 1 2 2 visual
+#> 2 0 0     x1
+#> 3 2 0     x2
+#> 4 4 0     x3
+get_layout(fit, layout_algorithm = "fr_grid")
+#>   x y   name
+#> 1 1 1 visual
+#> 2 1 0     x1
+#> 3 0 1     x2
+#> 4 0 0     x3
+if(requireNamespace("igraph", quietly = TRUE)){
+get_layout(fit, layout_algorithm = "layout_as_star")
+}
+#>   x y   name
+#> 1 1 1 visual
+#> 2 2 1     x1
+#> 3 1 2     x2
+#> 4 0 0     x3
+
+if (FALSE) { # \dontrun{
+# Example 3
+# Here, we first write the layout to .csv, but you could create it in a
+# spreadsheet program, and save the spreadsheet to .csv:
+write.csv(matrix(c("c", "",  "d", "",  "e", ""), nrow = 2, byrow = TRUE),
+          file = file.path(tempdir(), "example3.csv"), row.names = FALSE)
+# Now, we load the .csv:
+read.csv(file.path(tempdir(), "example3.csv"))
+
+# Example 4
+# For this example, make your layout in a spreadsheet program, select it, and
+# copy to clipboard. Reading from the clipboard works differently in Windows
+# and Mac. For this example, I used Microsoft Excel.
+# On Windows, run:
+# read.table("clipboard", sep = "\t")
+# On Mac, run:
+# read.table(pipe("pbpaste"), sep="\t")
+} # }
+```

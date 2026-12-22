@@ -80,24 +80,21 @@ The following properties are preserved unless explicitly modified:
 For self-variance edges with `arrow = "both"`, the source and target
 connection sides are kept synchronized.
 
-Changing `spacing_x` or `spacing_y` does not rescale existing node
-coordinates.
-
-## See also
-
-[`prepare_graph()`](https://cjvanlissa.github.io/tidySEM/reference/prepare_graph.md),
-[`update_graph_node()`](https://cjvanlissa.github.io/tidySEM/reference/update_graph_node.md)
+Changing `spacing_x` or `spacing_y` rescales node coordinates within
+each group/level panel around that panel's minimum coordinate.
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
+if(requireNamespace("lavaan", quietly = TRUE)){
+library(lavaan)
+HS.model <- ' visual  =~ x1 + x2 + x3
+textual =~ x4 + x5 + x6
+speed   =~ x7 + x8 + x9 '
+fit <- cfa(HS.model, data=HolzingerSwineford1939)
 # Construct a graph
-g <- prepare_graph(
-  edges = edges,
-  nodes = nodes,
-  layout = layout
-)
+g <- prepare_graph(fit)
 
 # Change node positions
 nd <- g$nodes
@@ -115,10 +112,11 @@ g <- update_graph(g, edges = ed)
 # Change global plotting settings
 g <- update_graph(
   g,
-  text_size = 5,
+  text_size = 2,
   variance_diameter = 1
 )
 
 plot(g)
+}
 } # }
 ```

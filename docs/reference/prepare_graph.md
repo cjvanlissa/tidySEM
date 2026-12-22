@@ -10,7 +10,7 @@ model object.
 
 ``` r
 # S3 method for class 'dagitty'
-prepare_graph(model, rect_height = 0.5, rect_width = 0.5, ...)
+prepare_graph(model, ...)
 
 prepare_graph(...)
 
@@ -27,7 +27,7 @@ prepare_graph(
   spacing_x = 2,
   spacing_y = 2,
   text_size = 4,
-  curvature = 60,
+  curvature = NULL,
   angle = NULL,
   fix_coord = TRUE,
   ...
@@ -57,15 +57,6 @@ prepare_graph(model, edges = NULL, layout = NULL, nodes = NULL, ...)
   argument and pass an object for which a method exists (e.g.,
   `mplus.model` or `lavaan`).
 
-- rect_height:
-
-  Height of rectangles (used to display observed variables), Default:
-  0.8
-
-- rect_width:
-
-  Width of rectangles (used to display observed variables), Default: 1.2
-
 - ...:
 
   Additional arguments passed to and from functions.
@@ -88,6 +79,15 @@ prepare_graph(model, edges = NULL, layout = NULL, nodes = NULL, ...)
   function, or a `data.frame` with (at least) the column `c("name")`,
   and optionally, `c("shape", "label")`. If set to `NULL` (the default),
   nodes are inferred from the `layout` and `edges` arguments.
+
+- rect_width:
+
+  Width of rectangles (used to display observed variables), Default: 1.2
+
+- rect_height:
+
+  Height of rectangles (used to display observed variables), Default:
+  0.8
 
 - ellipses_width:
 
@@ -143,6 +143,5 @@ prepare_graph(res)
 #> v  ellipses_width    v  ellipses_height
 #> v  variance_diameter v  spacing_x
 #> v  spacing_y         v  text_size
-#> v  curvature         o  angle
 #> v  fix_coord         
 ```

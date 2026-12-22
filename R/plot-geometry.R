@@ -14,7 +14,7 @@
   list(shapes = df, labels = labels)
 }
 
-.sem_edge_geometry <- function(df, npoints = 101L,
+.sem_edge_geometry <- function(df, npoints = 180L,
                                ids = seq_len(nrow(df))) {
   if (!nrow(df)) {
     df$label_x <- numeric(0)
@@ -54,7 +54,7 @@
 .sem_variance_geometry <- function(
     df,
     diameter = 0.8,
-    npoints = 101L,
+    npoints = 180L,
     ids = seq_len(nrow(df)),
     gap = 20
 ) {

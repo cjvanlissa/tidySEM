@@ -27,6 +27,9 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      # blavaan compiles Stan C++ sources during dependency installation.
+      # Limit make parallelism to avoid exhausting memory on hosted runners.
+      MAKEFLAGS: -j2
 
     steps:
       - uses: actions/checkout@v4

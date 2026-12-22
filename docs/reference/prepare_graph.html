@@ -17,7 +17,7 @@ a model object."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">tidySEM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@ a model object.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'dagitty'</span></span>
-<span><span class="fu">prepare_graph</span><span class="op">(</span><span class="va">model</span>, rect_height <span class="op">=</span> <span class="fl">0.5</span>, rect_width <span class="op">=</span> <span class="fl">0.5</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">prepare_graph</span><span class="op">(</span><span class="va">model</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">prepare_graph</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span></span>
@@ -89,7 +89,7 @@ a model object.</p>
 <span>  spacing_x <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  spacing_y <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  text_size <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>  curvature <span class="op">=</span> <span class="fl">60</span>,</span>
+<span>  curvature <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  angle <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fix_coord <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
@@ -121,16 +121,6 @@ model argument and pass an object for which a method exists (e.g.,
 <code>mplus.model</code> or <code>lavaan</code>).</p></dd>
 
 
-<dt id="arg-rect-height">rect_height<a class="anchor" aria-label="anchor" href="#arg-rect-height"></a></dt>
-<dd><p>Height of rectangles (used to display observed variables),
-Default: 0.8</p></dd>
-
-
-<dt id="arg-rect-width">rect_width<a class="anchor" aria-label="anchor" href="#arg-rect-width"></a></dt>
-<dd><p>Width of rectangles (used to display observed variables),
-Default: 1.2</p></dd>
-
-
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to and from functions.</p></dd>
 
@@ -152,6 +142,16 @@ least) the columns <code>c("from", "to")</code>, and optionally, <code>c("arrow"
 least) the column <code>c("name")</code>, and optionally, <code>c("shape",
 "label")</code>. If set to <code>NULL</code> (the default), nodes are inferred from the
 <code>layout</code> and <code>edges</code> arguments.</p></dd>
+
+
+<dt id="arg-rect-width">rect_width<a class="anchor" aria-label="anchor" href="#arg-rect-width"></a></dt>
+<dd><p>Width of rectangles (used to display observed variables),
+Default: 1.2</p></dd>
+
+
+<dt id="arg-rect-height">rect_height<a class="anchor" aria-label="anchor" href="#arg-rect-height"></a></dt>
+<dd><p>Height of rectangles (used to display observed variables),
+Default: 0.8</p></dd>
 
 
 <dt id="arg-ellipses-width">ellipses_width<a class="anchor" aria-label="anchor" href="#arg-ellipses-width"></a></dt>
@@ -212,7 +212,6 @@ Default: TRUE.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">v  </span>ellipses_width    <span style="color: #00BB00;">v  </span>ellipses_height</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">v  </span>variance_diameter <span style="color: #00BB00;">v  </span>spacing_x</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">v  </span>spacing_y         <span style="color: #00BB00;">v  </span>text_size</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">v  </span>curvature         <span style="color: #BBBBBB;">o  </span>angle</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">v  </span>fix_coord         </span>
 </code></pre></div>
     </div>

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">tidySEM</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -244,7 +244,13 @@ root, log, inverse, and Box-Cox transformations.</p>
 <p><img src="cache_lca_lcga/lcga-plot-trans.png" class="r-plt" alt="" width="100%"></p>
 <p>Evidently, the Box-Cox transformation reduced skew the most.
 Consequently, we proceeded with the Box-Cox transformed scores for
-analysis.</p>
+analysis:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Store Box-Cox transformed scores to new object</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">df_scores</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"time"</span>, <span class="st">"boxcox"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape</a></span><span class="op">(</span><span class="va">dat</span>, direction <span class="op">=</span> <span class="st">"wide"</span>, v.names <span class="op">=</span> <span class="st">"boxcox"</span>, timevar <span class="op">=</span> <span class="st">"time"</span>,</span>
+<span>    idvar <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"boxcox."</span>, <span class="st">"scl"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="model-estimation">Model Estimation<a class="anchor" aria-label="anchor" href="#model-estimation"></a>
@@ -267,7 +273,7 @@ growth pattern this models will not be able to identify it.</p>
 <p><strong>NOTE: The time scales in this model are not correct; it
 currently assumes that all measurements are equidistant. Feel free to
 experiment with adjusting this.</strong></p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">27796</span><span class="op">)</span></span>
 <span><span class="va">dat</span><span class="op">[[</span><span class="st">"id"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
 <span><span class="va">res_step</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mx_growth_mixture.html">mx_growth_mixture</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"</span></span>
@@ -331,7 +337,7 @@ class separability compromises interpretability of the results</li>
 probability &lt; .90 because poor class separability compromises
 interpretability of the results</li>
 </ol>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Get fit table fit</span></span>
 <span><span class="va">tab_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_fit.html">table_fit</a></span><span class="op">(</span><span class="va">res_step</span><span class="op">)</span></span>
 <span><span class="co"># Select columns</span></span>
@@ -409,14 +415,14 @@ model should be selected from 1-3 classes.</p>
 1-2 classes, and the inflection point for all ICs is at 3 classes.
 Moreover, the BIC increased after 3 classes. A three-class solution thus
 appears to be the most parsimonious solution with good fit.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">tab_fit</span>, statistics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AIC"</span>, <span class="st">"BIC"</span>, <span class="st">"saBIC"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="cache_lca_lcga/lcga-plot-fit.png" class="r-plt" alt="" width="100%"></p>
 <p>Based on the aforementioned criteria, we selected a 3-class model for
 further analyses. First, to prevent label switching, we re-order these
 classes by the value of the intercept <code>i</code>. Then, we report
 the estimated parameters.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_final</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mx_switch_labels.html">mx_switch_labels</a></span><span class="op">(</span><span class="va">res_step</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span>, param <span class="op">=</span> <span class="st">"M[1,7]"</span>,</span>
 <span>    decreasing <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">tab_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_results.html">table_results</a></span><span class="op">(</span><span class="va">res_final</span>, columns <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
@@ -728,7 +734,7 @@ parameters in the model, using the hypothesis syntax from the
 <p>To identify the names of parameters in the model, we can use the
 <code>name</code> column of the results table above. Alternatively, to
 see all parameters in the model, run:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">res_final</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt;  [1] "mix3.weights[1,2]" "mix3.weights[1,3]" "vscl1"            </span></span>
 <span><span class="co">#&gt;  [4] "vscl2"             "vscl3"             "vscl4"            </span></span>
@@ -743,7 +749,7 @@ specified as follows:</p>
 <p>It is also possible to consider comparisons between two classes at a
 time. When conducting many significance tests, consider correcting for
 multiple comparisons however.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">wald_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/wald_test.html">wald_test</a></span><span class="op">(</span><span class="va">res_final</span>, <span class="st">"</span></span>
 <span><span class="st">                   class1.M[1,7] = class2.M[1,7]&amp;</span></span>
 <span><span class="st">                   class1.M[1,7] = class3.M[1,7];</span></span>
@@ -793,7 +799,7 @@ three classes.</p>
 <p>Finally, we can plot the growth trajectories. This can help interpret
 the results better, as well as the residual heterogeneity around class
 trajectories.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/plot_growth.html">plot_growth</a></span><span class="op">(</span><span class="va">res_step</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span>, rawdata <span class="op">=</span> <span class="cn">TRUE</span>, alpha_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,</span>
 <span>    <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># Add Y-axis breaks in original scale</span></span>

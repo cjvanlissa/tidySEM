@@ -123,7 +123,16 @@ ggplot(df_plot, aes(x = Value, colour = Transformation)) + geom_density() +
 
 Evidently, the Box-Cox transformation reduced skew the most.
 Consequently, we proceeded with the Box-Cox transformed scores for
-analysis.
+analysis:
+
+``` r
+
+# Store Box-Cox transformed scores to new object
+dat <- df_scores[, c("id", "time", "boxcox")]
+dat <- reshape(dat, direction = "wide", v.names = "boxcox", timevar = "time",
+    idvar = "id")
+names(dat) <- gsub("boxcox.", "scl", names(dat))
+```
 
 ## Model Estimation
 

@@ -623,9 +623,9 @@ edges(p)
 #> 19  visual  visual 0.81***  both         0         left       left        1
 #> 20 textual textual 0.98***  both         0          top        top        1
 #> 21   speed   speed 0.38***  both         0        right      right        1
-#> 22  visual textual 0.41***  none       -30        right       left        2
-#> 23  visual   speed 0.26***  none       -20          top        top        2
-#> 24 textual   speed 0.17***  none       -30        right       left        2
+#> 22  visual textual 0.41***  none       -10        right       left        2
+#> 23  visual   speed 0.26***  none       -10          top        top        2
+#> 24 textual   speed 0.17***  none       -10        right       left        2
 #>        lhs op     rhs  est   se pval      confint est_sig est_std se_std
 #> 1   visual =~      x1 1.00 0.00 <NA> [1.00, 1.00]    1.00    0.77   0.05
 #> 2   visual =~      x2 0.55 0.10 0.00 [0.36, 0.75] 0.55***    0.42   0.06
@@ -743,19 +743,19 @@ The nodes and edges can be examined using `nodes(graph_data)` and
 ``` r
 
 nodes(graph_data)
-#>       name shape         label x y node_xmin node_xmax node_ymin node_ymax
-#> 1    speed  oval   speed\n0.00 7 2       6.5       7.5       1.5       2.5
-#> 2  textual  oval textual\n0.00 5 2       4.5       5.5       1.5       2.5
-#> 3   visual  oval  visual\n0.00 3 2       2.5       3.5       1.5       2.5
-#> 4       x1  rect   x1\n4.94*** 1 1       0.4       1.6       0.6       1.4
-#> 5       x2  rect   x2\n6.09*** 2 1       1.4       2.6       0.6       1.4
-#> 6       x3  rect   x3\n2.25*** 3 1       2.4       3.6       0.6       1.4
-#> 7       x4  rect   x4\n3.06*** 4 1       3.4       4.6       0.6       1.4
-#> 8       x5  rect   x5\n4.34*** 5 1       4.4       5.6       0.6       1.4
-#> 9       x6  rect   x6\n2.19*** 6 1       5.4       6.6       0.6       1.4
-#> 10      x7  rect   x7\n4.19*** 7 1       6.4       7.6       0.6       1.4
-#> 11      x8  rect   x8\n5.53*** 8 1       7.4       8.6       0.6       1.4
-#> 12      x9  rect   x9\n5.37*** 9 1       8.4       9.6       0.6       1.4
+#>       name shape         label  x y node_xmin node_xmax node_ymin node_ymax
+#> 1    speed  oval   speed\n0.00 14 4      13.5      14.5       3.5       4.5
+#> 2  textual  oval textual\n0.00 10 4       9.5      10.5       3.5       4.5
+#> 3   visual  oval  visual\n0.00  6 4       5.5       6.5       3.5       4.5
+#> 4       x1  rect   x1\n4.94***  2 2       1.4       2.6       1.6       2.4
+#> 5       x2  rect   x2\n6.09***  4 2       3.4       4.6       1.6       2.4
+#> 6       x3  rect   x3\n2.25***  6 2       5.4       6.6       1.6       2.4
+#> 7       x4  rect   x4\n3.06***  8 2       7.4       8.6       1.6       2.4
+#> 8       x5  rect   x5\n4.34*** 10 2       9.4      10.6       1.6       2.4
+#> 9       x6  rect   x6\n2.19*** 12 2      11.4      12.6       1.6       2.4
+#> 10      x7  rect   x7\n4.19*** 14 2      13.4      14.6       1.6       2.4
+#> 11      x8  rect   x8\n5.53*** 16 2      15.4      16.6       1.6       2.4
+#> 12      x9  rect   x9\n5.37*** 18 2      17.4      18.6       1.6       2.4
 #>        lhs op rhs  est   se pval      confint est_sig est_std se_std pval_std
 #> 1    speed ~1     0.00 0.00 <NA> [0.00, 0.00]    0.00    0.00   0.00     <NA>
 #> 2  textual ~1     0.00 0.00 <NA> [0.00, 0.00]    0.00    0.00   0.00     <NA>
@@ -789,10 +789,10 @@ edges(graph_data)
 #> 3   visual      x3 0.73***  last         0       bottom        top        1
 #> 4  textual      x4    1.00  last         0       bottom        top        1
 #> 5  textual      x5 1.11***  last         0       bottom        top        1
-#> 6  textual      x6 0.93***  last         0        right        top        1
+#> 6  textual      x6 0.93***  last         0       bottom        top        1
 #> 7    speed      x7    1.00  last         0       bottom        top        1
 #> 8    speed      x8 1.18***  last         0       bottom        top        1
-#> 9    speed      x9 1.08***  last         0        right        top        1
+#> 9    speed      x9 1.08***  last         0       bottom        top        1
 #> 10      x1      x1 0.55***  both         0         left       left        1
 #> 11      x2      x2 1.13***  both         0       bottom     bottom        1
 #> 12      x3      x3 0.84***  both         0       bottom     bottom        1
@@ -804,10 +804,10 @@ edges(graph_data)
 #> 18      x9      x9 0.57***  both         0        right      right        1
 #> 19  visual  visual 0.81***  both         0         left       left        1
 #> 20 textual textual 0.98***  both         0          top        top        1
-#> 21   speed   speed 0.38***  both         0          top        top        1
-#> 22  visual textual 0.41***  none       -75        right       left        2
-#> 23  visual   speed 0.26***  none       -60          top        top        2
-#> 24 textual   speed 0.17***  none       -75        right       left        2
+#> 21   speed   speed 0.38***  both         0        right      right        1
+#> 22  visual textual 0.41***  none       -60        right       left        2
+#> 23  visual   speed 0.26***  none       -30          top        top        2
+#> 24 textual   speed 0.17***  none       -60        right       left        2
 #>        lhs op     rhs  est   se pval      confint est_sig est_std se_std
 #> 1   visual =~      x1 1.00 0.00 <NA> [1.00, 1.00]    1.00    0.77   0.05
 #> 2   visual =~      x2 0.55 0.10 0.00 [0.36, 0.75] 0.55***    0.42   0.06

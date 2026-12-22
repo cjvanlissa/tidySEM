@@ -106,9 +106,6 @@ pseudo_class(x = fit,
 }
 }
 #> The degrees of freedom are assumed to be equal to the total number of observations used in the model ( 17 ) minus the number of parameters estimated ( 5 ). This may not be correct. If necessary, provide a better value via the 'df_complete' argument
-#> Registered S3 method overwritten by 'lme4':
-#>   method           from
-#>   na.action.merMod car 
 #> # weights:  15 (8 variable)
 #> initial  value 18.676409 
 #> iter  10 value 0.223350

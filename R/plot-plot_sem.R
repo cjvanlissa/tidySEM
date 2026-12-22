@@ -1611,7 +1611,7 @@ match.call.defaults <- function(...) {
 }
 
 .plot_variances <- function(p, df, text_size, diameter, ...) {
-  npoints <- 20
+  npoints <- 180
   radius <- diameter / 2
   xlabel <- xcenter <- df$edge_xmin
   ylabel <- ycenter <- df$edge_ymin
@@ -1659,6 +1659,10 @@ match.call.defaults <- function(...) {
 
   df$id <- 1:nrow(df)
   df_ellipse <- merge(df_ellipse, df, by = "id")
+  # Each variance loop is a separate path for `.plot_edges_internal()`.
+  # The geometry helpers normally supply this grouping column, but this
+  # function also supports data frames passed directly (for example in docs).
+  df_ellipse$.sem_id <- df_ellipse$id
 
   p <- .plot_edges_internal(p, df_ellipse)
   .plot_label_internal(p, df_label, text_size)
@@ -1721,7 +1725,7 @@ match.call.defaults <- function(...) {
     df_oval$oval_height <-
       df_oval$node_ymax - df_oval$node_ymin
 
-    p <- .oval_node(p, df = df[is_oval, , drop = FALSE], npoints = 90)
+    p <- .oval_node(p, df = df[is_oval, , drop = FALSE], npoints = 180)
   }
 
   p
@@ -1736,7 +1740,7 @@ match.call.defaults <- function(...) {
     p,
     df,
     text_size = 5,
-    npoints = 101,
+    npoints = 180,
     ...
 ) {
 

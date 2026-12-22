@@ -1,4 +1,4 @@
-.error_arrow <- function(p, x, y, diameter, orientation, npoints = 20){
+.error_arrow <- function(p, x, y, diameter, orientation, npoints = 180){
   radius <- diameter / 2
   switch(orientation,
          "up" = {
@@ -33,7 +33,7 @@
 }
 
 #' @importFrom ggplot2 geom_path geom_polygon
-.oval_node <- function(p, df, npoints = 80) {
+.oval_node <- function(p, df, npoints = 180) {
 
   if (nrow(df) == 0L) return(p)
 

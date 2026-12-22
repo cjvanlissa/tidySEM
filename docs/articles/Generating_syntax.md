@@ -129,7 +129,7 @@ model |>
   estimate_lavaan()
 ```
 
-    #> lavaan 0.7-3 ended normally after 35 iterations
+    #> lavaan 0.7-4 ended normally after 35 iterations
     #> 
     #>   Estimator                                         ML
     #>   Optimization method                           NLMINB
@@ -298,7 +298,7 @@ The modified model could then be run:
 ``` r
 
 estimate_lavaan(model)
-#> lavaan 0.7-3 ended normally after 28 iterations
+#> lavaan 0.7-4 ended normally after 28 iterations
 #> 
 #>   Estimator                                         ML
 #>   Optimization method                           NLMINB
@@ -334,7 +334,7 @@ model |>
   summary(estimates = TRUE)
 ```
 
-    #> lavaan 0.7-3 ended normally after 25 iterations
+    #> lavaan 0.7-4 ended normally after 25 iterations
     #> 
     #>   Estimator                                         ML
     #>   Optimization method                           NLMINB
@@ -418,7 +418,7 @@ model |>
   estimate_lavaan()
 ```
 
-    #> lavaan 0.7-3 ended normally after 31 iterations
+    #> lavaan 0.7-4 ended normally after 31 iterations
     #> 
     #>   Estimator                                         ML
     #>   Optimization method                           NLMINB

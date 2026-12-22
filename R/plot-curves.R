@@ -120,7 +120,7 @@
       -75, -60, -45, -30, -20, -10,
       10, 20, 30, 45, 60, 75
     ),
-    npoints = 101,
+    npoints = 180,
     node_weight = 10,
     edge_weight = 5,
     bend_weight = 0.5

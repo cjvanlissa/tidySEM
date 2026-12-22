@@ -24,7 +24,7 @@ graph_sem(
   spacing_x = 2,
   spacing_y = 2,
   text_size = 4,
-  curvature = 60,
+  curvature = NULL,
   angle = NULL,
   fix_coord = TRUE,
   ...

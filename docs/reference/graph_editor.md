@@ -52,11 +52,11 @@ the edited graph; clicking **Cancel** returns `NULL`.
 
 ``` r
 if (FALSE) { # \dontrun{
-  # graph is an existing sem_graph object
   graph <- prepare_graph(
   edges = data.frame(from = "x", to = "y"),
   layout = matrix(c("x", "y")))
-  edited <- graph_editor(graph)
-  if (!is.null(edited)) plot(edited)
+  # Uncomment this to run the code:
+  # edited <- graph_editor(graph)
+  # if (!is.null(edited)) plot(edited)
 } # }
 ```
