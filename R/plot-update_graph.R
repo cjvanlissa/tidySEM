@@ -51,8 +51,8 @@
 #' For self-variance edges with `arrow = "both"`, the source
 #' and target connection sides are kept synchronized.
 #'
-#' Changing `spacing_x` or `spacing_y` does not rescale
-#' existing node coordinates.
+#' Changing `spacing_x` or `spacing_y` rescales node coordinates
+#' within each group/level panel around that panel's minimum coordinate.
 #'
 #' @return An updated object of class `sem_graph`.
 #' @examples
@@ -104,6 +104,9 @@ update_graph.default <- function(x, ...) {
 #' @export
 update_graph.sem_graph <- function(x, nodes = NULL, edges = NULL, ...) {
   settings <- list(...)
+  old_spacing <- x[c("spacing_x", "spacing_y")]
+  old_dimensions <- x[c("rect_width", "rect_height",
+                        "ellipses_width", "ellipses_height")]
   allowed <- c("rect_width", "rect_height", "ellipses_width",
                "ellipses_height", "variance_diameter", "spacing_x",
                "spacing_y", "text_size", "fix_coord")
@@ -161,6 +164,14 @@ update_graph.sem_graph <- function(x, nodes = NULL, edges = NULL, ...) {
   nd <- .normalize_sem_aesthetics(nd)
   ed <- .normalize_sem_aesthetics(ed)
 
+  if ("text_size" %in% names(settings)) {
+    for (part in c("nodes", "edges")) {
+      df <- if (part == "nodes") nd else ed
+      df$label_size <- rep(out$text_size, nrow(df))
+      if (part == "nodes") nd <- df else ed <- df
+    }
+  }
+
   if (anyNA(nd$name) || any(!nzchar(nd$name))) {
     stop("Node names must be nonmissing and nonempty.", call. = FALSE)
   }
@@ -181,6 +192,19 @@ update_graph.sem_graph <- function(x, nodes = NULL, edges = NULL, ...) {
            call. = FALSE)
     }
   }
+  for (nm in c("spacing_x", "spacing_y")) {
+    if (!nm %in% names(settings)) next
+    coord <- if (nm == "spacing_x") "x" else "y"
+    panels <- intersect(c("group", "level"), names(nd))
+    panel_id <- if (length(panels)) {
+      do.call(paste, c(lapply(nd[panels], as.character), sep = "\r"))
+    } else rep("single", nrow(nd))
+    ratio <- out[[nm]] / old_spacing[[nm]]
+    for (ids in split(seq_len(nrow(nd)), panel_id)) {
+      origin <- min(nd[[coord]][ids], na.rm = TRUE)
+      nd[[coord]][ids] <- origin + (nd[[coord]][ids] - origin) * ratio
+    }
+  }
   if (!"shape" %in% names(nd)) nd$shape <- rep("rect", nrow(nd))
   nd$shape <- as.character(nd$shape)
   if (anyNA(nd$shape) ||
@@ -189,13 +213,27 @@ update_graph.sem_graph <- function(x, nodes = NULL, edges = NULL, ...) {
          call. = FALSE)
   }
 
-  # A width/height column takes precedence over the global shape defaults.
-  # These values are in final plot units, not layout-grid units.
+  # Update dimensions that still match the old global defaults. Custom
+  # per-node dimensions remain in final plot units and take precedence.
   oval <- nd$shape %in% c("oval", "ellipse")
   default_width <- ifelse(oval, out$ellipses_width, out$rect_width)
   default_height <- ifelse(oval, out$ellipses_height, out$rect_height)
-  if (!"width" %in% names(nd)) nd$width <- default_width
-  if (!"height" %in% names(nd)) nd$height <- default_height
+  old_width <- ifelse(oval, old_dimensions$ellipses_width,
+                      old_dimensions$rect_width)
+  old_height <- ifelse(oval, old_dimensions$ellipses_height,
+                       old_dimensions$rect_height)
+  if (!"width" %in% names(nd)) {
+    nd$width <- default_width
+  } else {
+    use_default <- is.na(nd$width) | nd$width == old_width
+    nd$width[use_default] <- default_width[use_default]
+  }
+  if (!"height" %in% names(nd)) {
+    nd$height <- default_height
+  } else {
+    use_default <- is.na(nd$height) | nd$height == old_height
+    nd$height[use_default] <- default_height[use_default]
+  }
   for (nm in c("width", "height")) {
     if (!is.numeric(nd[[nm]])) {
       stop("`nodes$", nm, "` must be numeric.", call. = FALSE)

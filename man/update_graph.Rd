@@ -68,8 +68,8 @@ modified:
 For self-variance edges with \code{arrow = "both"}, the source
 and target connection sides are kept synchronized.
 
-Changing \code{spacing_x} or \code{spacing_y} does not rescale
-existing node coordinates.
+Changing \code{spacing_x} or \code{spacing_y} rescales node coordinates
+within each group/level panel around that panel's minimum coordinate.
 }
 \examples{
 \dontrun{

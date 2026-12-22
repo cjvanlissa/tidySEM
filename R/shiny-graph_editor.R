@@ -118,6 +118,56 @@ sem_graph_editor_app <- function(graph) {
     g
   }
 
+  reconnect_node_edges <- function(g, node_indices) {
+    for (node_index in unique(node_indices)) {
+      node <- g$nodes[node_index, , drop = FALSE]
+      panel <- lapply(panel_cols, function(nm) {
+        if (nm %in% names(node) && !is.na(node[[nm]]))
+          as.character(node[[nm]]) else NULL
+      })
+      names(panel) <- panel_cols
+      panel <- panel[lengths(panel) > 0L]
+      indices <- panel_rows(g$nodes, panel)
+      edge_indices <- panel_rows(g$edges, panel)
+      panel_nodes <- g$nodes[indices, , drop = FALSE]
+      panel_edges <- g$edges[edge_indices, , drop = FALSE]
+      edge_indices <- edge_indices[
+        panel_edges$from %in% panel_nodes$name &
+          panel_edges$to %in% panel_nodes$name
+      ]
+      panel_edges <- g$edges[edge_indices, , drop = FALSE]
+      if (!nrow(panel_edges)) next
+
+      # The panel is already isolated; removing panel columns keeps the
+      # optimizer's output in the same row order as the selected edges.
+      drop_panel <- intersect(c("group", "level"), names(panel_nodes))
+      optimizer_nodes <- panel_nodes[
+        , setdiff(names(panel_nodes), drop_panel), drop = FALSE
+      ]
+      optimizer_edges <- panel_edges[
+        , setdiff(names(panel_edges), drop_panel), drop = FALSE
+      ]
+      connections <- .determine_connections(optimizer_nodes, optimizer_edges)
+      optimizer_edges$connect_from <- connections[, "connect_from"]
+      optimizer_edges$connect_to <- connections[, "connect_to"]
+      if (exists("reposition_variances", mode = "function")) {
+        optimizer_edges <- reposition_variances(
+          df_edges = optimizer_edges,
+          df_nodes = optimizer_nodes
+        )
+      }
+
+      incident <- panel_edges$from == node$name |
+        panel_edges$to == node$name
+      target_edges <- edge_indices[incident]
+      g$edges$connect_from[target_edges] <-
+        optimizer_edges$connect_from[incident]
+      g$edges$connect_to[target_edges] <-
+        optimizer_edges$connect_to[incident]
+    }
+    g
+  }
+
   sides <- c("top", "bottom", "left", "right")
   label_aesthetics <- paste0(
     "label_",
@@ -388,8 +438,15 @@ sem_graph_editor_app <- function(graph) {
                 node: Number(node.dataset.node),
                 svg: svg,
                 element: node,
+                labelElement: Array.from(
+                  svg.querySelectorAll('.sem-node-label')
+                ).find(function(el) {
+                  return Number(el.dataset.nodeLabel) ===
+                    Number(node.dataset.node);
+                }),
                 start: p,
-                scale: Number(svg.dataset.semScale) || 1,
+                scaleX: Number(svg.dataset.semScaleX) || 1,
+                scaleY: Number(svg.dataset.semScaleY) || 1,
                 moved: false
               };
 
@@ -431,6 +488,12 @@ sem_graph_editor_app <- function(graph) {
               'transform',
               'translate(' + dx + ',' + dy + ')'
             );
+            if (drag.labelElement) {
+              drag.labelElement.setAttribute(
+                'transform',
+                'translate(' + dx + ',' + dy + ')'
+              );
+            }
           });
 
           document.addEventListener('pointerup', function(e) {
@@ -445,8 +508,8 @@ sem_graph_editor_app <- function(graph) {
                 'node_drag',
                 {
                   index: drag.node,
-                  dx: (p.x - drag.start.x) / drag.scale,
-                  dy: -(p.y - drag.start.y) / drag.scale,
+                  dx: (p.x - drag.start.x) / drag.scaleX,
+                  dy: -(p.y - drag.start.y) / drag.scaleY,
                   nonce: Math.random()
                 },
                 {priority: 'event'}
@@ -650,11 +713,24 @@ sem_graph_editor_app <- function(graph) {
 
     commit_change <- function(g, moved_node = NULL) {
       old <- shiny::isolate(current())
-      if (!is.null(moved_node) &&
-          isTRUE(shiny::isolate(input$apply_all_groups))) {
-        g <- synchronize_group_positions(g, moved_node)
+      moved_nodes <- integer()
+      if (!is.null(moved_node)) {
+        moved_nodes <- unique(as.integer(moved_node))
+        if (isTRUE(shiny::isolate(input$apply_all_groups))) {
+          for (i in moved_nodes) g <- synchronize_group_positions(g, i)
+          for (i in moved_nodes) {
+            peers <- which(
+              !is.na(g$nodes$group) &
+                g$nodes$name == g$nodes$name[i] & same_level(g$nodes, i)
+            )
+            moved_nodes <- unique(c(moved_nodes, peers))
+          }
+        }
+        g <- update_graph(g)
+        g <- reconnect_node_edges(g, moved_nodes)
+      } else {
+        g <- update_graph(g)
       }
-      g <- update_graph(g)
       if (identical(old, g)) return(invisible(FALSE))
       undo_stack(append(shiny::isolate(undo_stack()), list(old)))
       redo_stack(list())
@@ -669,7 +745,7 @@ sem_graph_editor_app <- function(graph) {
       ids <- shiny::isolate(panel_indices())$nodes
       g <- shiny::isolate(current())
       for (i in ids) g <- synchronize_group_positions(g, i)
-      if (commit_change(g)) refresh_panel()
+      if (commit_change(g, moved_node = ids)) refresh_panel()
     }, ignoreInit = TRUE)
 
     # Graph settings are stored on the sem_graph object, not nodes/edges.
@@ -927,8 +1003,19 @@ sem_graph_editor_app <- function(graph) {
           if (field == "label") {
             g$nodes$label[i] <- value
           } else if (field == "shape") {
-            if (!value %in% c("rect", "oval")) return()
+            if (!value %in% c("rect", "oval", "ellipse", "none")) return()
             if (!identical(g$nodes$shape[i], value)) {
+              old_shape <- g$nodes$shape[i]
+              old_oval <- old_shape %in% c("oval", "ellipse")
+              new_oval <- value %in% c("oval", "ellipse")
+              old_width <- if (old_oval) g$ellipses_width else g$rect_width
+              old_height <- if (old_oval) g$ellipses_height else g$rect_height
+              new_width <- if (new_oval) g$ellipses_width else g$rect_width
+              new_height <- if (new_oval) g$ellipses_height else g$rect_height
+              if (isTRUE(all.equal(g$nodes$width[i], old_width)))
+                g$nodes$width[i] <- new_width
+              if (isTRUE(all.equal(g$nodes$height[i], old_height)))
+                g$nodes$height[i] <- new_height
               g$nodes$shape[i] <- value
               # update_graph() recalculates bounds when committed.
             }
@@ -1125,7 +1212,8 @@ sem_graph_editor_app <- function(graph) {
         controls <- htmltools::tagList(
           htmltools::tags$h4(paste("Node:", n$name)),
           tagged(shiny::textInput("node_label", "Label", value = n$label), "label", "node_label"),
-          tagged(shiny::selectInput("node_shape", "Shape", c("rect", "oval"),
+          tagged(shiny::selectInput("node_shape", "Shape",
+                                    c("rect", "oval", "ellipse", "none"),
                                     selected = n$shape, selectize = FALSE), "shape"),
           tagged(shiny::numericInput("node_x", "X", value = n$x), "x"),
           tagged(shiny::numericInput("node_y", "Y", value = n$y), "y"),

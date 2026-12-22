@@ -19,7 +19,7 @@ if(requireNamespace("igraph", quietly = TRUE)){
   test_that("igraph nodes correct", {
     nod <- get_nodes(g)
     expect_true(all(c("name", "shape", "label") %in% names(nod)) )
-    expect_true(all(nod$shape == "none"))
+    expect_true(all(nod$shape == "oval"))
   })
 
   test_that("igraph layout correct", {

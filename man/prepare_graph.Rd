@@ -11,7 +11,7 @@
 \alias{prepare_graph.mplusObject}
 \title{Prepare graph data}
 \usage{
-\method{prepare_graph}{dagitty}(model, rect_height = 0.5, rect_width = 0.5, ...)
+\method{prepare_graph}{dagitty}(model, ...)
 
 prepare_graph(...)
 
@@ -48,12 +48,6 @@ prepare_graph(...)
 model argument and pass an object for which a method exists (e.g.,
 \code{mplus.model} or \code{lavaan}).}
 
-\item{rect_height}{Height of rectangles (used to display observed variables),
-Default: 0.8}
-
-\item{rect_width}{Width of rectangles (used to display observed variables),
-Default: 1.2}
-
 \item{...}{Additional arguments passed to and from functions.}
 
 \item{edges}{Object of class 'tidy_edges', or a \code{data.frame} with  (at
@@ -68,6 +62,12 @@ least) the columns \code{c("from", "to")}, and optionally, \code{c("arrow",
 least) the column \code{c("name")}, and optionally, \code{c("shape",
 "label")}. If set to \code{NULL} (the default), nodes are inferred from the
 \code{layout} and \code{edges} arguments.}
+
+\item{rect_width}{Width of rectangles (used to display observed variables),
+Default: 1.2}
+
+\item{rect_height}{Height of rectangles (used to display observed variables),
+Default: 0.8}
 
 \item{ellipses_width}{Width of ellipses (used to display latent variables),
 Default: 1}
