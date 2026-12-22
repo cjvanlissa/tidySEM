@@ -1,6 +1,12 @@
 # Changelog
 
+## tidySEM 0.3.1
+
+- Added update_graph() and graph_editor()
+
 ## tidySEM 0.3.0
+
+CRAN release: 2026-11-18
 
 - tidySEM now supports mixture models estimated with the metamixture
   package

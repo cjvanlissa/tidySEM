@@ -55,8 +55,8 @@ get_edges.dagitty <- function(x, label = "est", ...){
       edg$color[edg$e == "--"] <- "black"
     }
     if(any(edg$e == "<->")){
-      edg$curvature <- NA
-      edg$curvature[edg$e == "<->"] <- 60
+      edg$curvature <- 0
+      edg$curvature[edg$e == "<->"] <- NA
     }
     edg <- edg[, !names(edg) %in% c("x", "y"), drop = FALSE]
     # if("label" %in% names(edg)){
@@ -137,16 +137,8 @@ parse_dag_properties <- function(x){
 #' @rdname prepare_graph
 #' @export
 prepare_graph.dagitty <- function(model,
-                                  rect_height = .5,
-                                  rect_width = .5,
                                   ...) {
-  args <- list(...)
-  if (is.null(args$edges)) args$edges <- get_edges(model)
-  if (is.null(args$nodes)) args$nodes <- get_nodes(model)
-  if (is.null(args$layout)) args$layout <- get_layout(model)
-  args$rect_height <- rect_height
-  args$rect_width <- rect_width
-  do.call(prepare_graph, args)
+  prepare_graph_model(model, ...)
 }
 
 #' @method graph_sem dagitty

@@ -430,6 +430,9 @@ fr_layout_integer <- function(nodes, edges, niter = 500,
 
 fr_layout_integer_compact <- function(nodes, edges, niter = 1000,
                                       seed = NULL) {
+  if(inherits(nodes, what = "data.frame")){
+    nodes <- nodes[["name"]]
+  }
   nodes <- as.character(nodes)
 
   if (anyDuplicated(nodes)) {
@@ -655,14 +658,11 @@ fr_layout_integer_compact <- function(nodes, edges, niter = 1000,
   }
 
   storage.mode(pos) <- "integer"
-
-  rownames(pos) <- nodes
-  colnames(pos) <- c("x", "y")
-
+  pos <- data.frame(pos, name = nodes)
   attr(pos, "grid_size") <- c(
     width = nx,
     height = ny
   )
-
+  class(pos) <- c("tidy_layout", class(pos))
   pos
 }

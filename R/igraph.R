@@ -12,7 +12,7 @@ get_nodes.igraph <- function(x, label = name, ...){
     nod <- data.frame(name = as.character(unclass(igraph::V(x))))
   }
   # att_nams <- vertex_attr_names(x)
-  if(is.null(nod[["shape"]])) nod[["shape"]] <- "none"
+  if(is.null(nod[["shape"]])) nod[["shape"]] <- "oval"
   if(is.null(nod[["label"]])) nod[["label"]] <- eval(label, envir = nod)
 
   class(nod) <- c("tidy_nodes", class(nod))
@@ -64,9 +64,5 @@ prepare_graph.igraph <- function(model, ...) {
     message('Run `install.packages("igraph")` before using functions that require it.')
     return(NULL)
   }
-  args <- list(...)
-  if (!"edges" %in% names(args)) args$edges <- get_edges(model)
-  if (!"nodes" %in% names(args)) args$nodes <- get_nodes(model)
-  if (!"layout" %in% names(args)) args$layout <- get_layout(model)
-  do.call(prepare_graph, args)
+  prepare_graph_model(model, ...)
 }

@@ -1,7 +1,7 @@
 Package: tidySEM
 Type: Package
 Title: Tidy Structural Equation Modeling
-Version: 0.3.0
+Version: 0.3.1
 Authors@R: 
     c(person(given = c("Caspar", "J."),
              family = "Van Lissa",
@@ -39,7 +39,6 @@ Imports:
     methods,
     gtable,
     dbscan,
-    RANN,
     Matrix,
     car,
     future.apply,
@@ -71,10 +70,12 @@ Suggests:
     igraph (>= 2.0.0),
     broom,
     nnet,
-    callr
+    callr,
+    shiny,
+    htmltools
 VignetteBuilder: 
     knitr
 Encoding: UTF-8
 LazyData: true
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

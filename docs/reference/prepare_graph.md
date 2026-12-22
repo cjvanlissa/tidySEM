@@ -10,7 +10,7 @@ model object.
 
 ``` r
 # S3 method for class 'dagitty'
-prepare_graph(model, rect_height = 0.5, rect_width = 0.5, ...)
+prepare_graph(model, ...)
 
 prepare_graph(...)
 
@@ -27,9 +27,9 @@ prepare_graph(
   spacing_x = 2,
   spacing_y = 2,
   text_size = 4,
-  curvature = 60,
+  curvature = NULL,
   angle = NULL,
-  fix_coord = FALSE,
+  fix_coord = TRUE,
   ...
 )
 
@@ -57,15 +57,6 @@ prepare_graph(model, edges = NULL, layout = NULL, nodes = NULL, ...)
   argument and pass an object for which a method exists (e.g.,
   `mplus.model` or `lavaan`).
 
-- rect_height:
-
-  Height of rectangles (used to display observed variables), Default:
-  0.8
-
-- rect_width:
-
-  Width of rectangles (used to display observed variables), Default: 1.2
-
 - ...:
 
   Additional arguments passed to and from functions.
@@ -89,6 +80,15 @@ prepare_graph(model, edges = NULL, layout = NULL, nodes = NULL, ...)
   and optionally, `c("shape", "label")`. If set to `NULL` (the default),
   nodes are inferred from the `layout` and `edges` arguments.
 
+- rect_width:
+
+  Width of rectangles (used to display observed variables), Default: 1.2
+
+- rect_height:
+
+  Height of rectangles (used to display observed variables), Default:
+  0.8
+
 - ellipses_width:
 
   Width of ellipses (used to display latent variables), Default: 1
@@ -103,11 +103,11 @@ prepare_graph(model, edges = NULL, layout = NULL, nodes = NULL, ...)
 
 - spacing_x:
 
-  Spacing between columns of the graph, Default: 1
+  Spacing between columns of the graph, Default: 2
 
 - spacing_y:
 
-  Spacing between rows of the graph, Default: 1
+  Spacing between rows of the graph, Default: 2
 
 - text_size:
 
@@ -115,24 +115,17 @@ prepare_graph(model, edges = NULL, layout = NULL, nodes = NULL, ...)
 
 - curvature:
 
-  Curvature of curved edges. The curve is a circle segment originating
-  in a point that forms a triangle with the two connected points, with
-  angles at the two connected points equal to `curvature`. To flip a
-  curved edge, use a negative value for curvature. Default: 60
+  Deprecated. Was used to determine curvature of curved edges, which is
+  now being optimized.
 
 - angle:
 
-  Angle used to connect nodes by the top and bottom. Defaults to NULL,
-  which means Euclidean distance is used to determine the shortest
-  distance between node sides. A numeric value between 0-180 can be
-  provided, where 0 means that only nodes with the same x-coordinates
-  are connected top-to-bottom, and 180 means that all nodes are
-  connected top-to-bottom.
+  Deprecated. Was used to determine node connection points.
 
 - fix_coord:
 
   Whether or not to fix the aspect ratio of the graph. Does not work
-  with multi-group or multilevel models. Default: FALSE.
+  with multi-group or multilevel models. Default: TRUE.
 
 ## Value
 
@@ -150,6 +143,5 @@ prepare_graph(res)
 #> v  ellipses_width    v  ellipses_height
 #> v  variance_diameter v  spacing_x
 #> v  spacing_y         v  text_size
-#> v  curvature         o  angle
 #> v  fix_coord         
 ```

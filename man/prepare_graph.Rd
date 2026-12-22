@@ -11,7 +11,7 @@
 \alias{prepare_graph.mplusObject}
 \title{Prepare graph data}
 \usage{
-\method{prepare_graph}{dagitty}(model, rect_height = 0.5, rect_width = 0.5, ...)
+\method{prepare_graph}{dagitty}(model, ...)
 
 prepare_graph(...)
 
@@ -27,9 +27,9 @@ prepare_graph(...)
   spacing_x = 2,
   spacing_y = 2,
   text_size = 4,
-  curvature = 60,
+  curvature = NULL,
   angle = NULL,
-  fix_coord = FALSE,
+  fix_coord = TRUE,
   ...
 )
 
@@ -48,12 +48,6 @@ prepare_graph(...)
 model argument and pass an object for which a method exists (e.g.,
 \code{mplus.model} or \code{lavaan}).}
 
-\item{rect_height}{Height of rectangles (used to display observed variables),
-Default: 0.8}
-
-\item{rect_width}{Width of rectangles (used to display observed variables),
-Default: 1.2}
-
 \item{...}{Additional arguments passed to and from functions.}
 
 \item{edges}{Object of class 'tidy_edges', or a \code{data.frame} with  (at
@@ -69,6 +63,12 @@ least) the column \code{c("name")}, and optionally, \code{c("shape",
 "label")}. If set to \code{NULL} (the default), nodes are inferred from the
 \code{layout} and \code{edges} arguments.}
 
+\item{rect_width}{Width of rectangles (used to display observed variables),
+Default: 1.2}
+
+\item{rect_height}{Height of rectangles (used to display observed variables),
+Default: 0.8}
+
 \item{ellipses_width}{Width of ellipses (used to display latent variables),
 Default: 1}
 
@@ -78,26 +78,20 @@ Default: 1}
 \item{variance_diameter}{Diameter of variance circles,
 Default: .8}
 
-\item{spacing_x}{Spacing between columns of the graph, Default: 1}
+\item{spacing_x}{Spacing between columns of the graph, Default: 2}
 
-\item{spacing_y}{Spacing between rows of the graph, Default: 1}
+\item{spacing_y}{Spacing between rows of the graph, Default: 2}
 
 \item{text_size}{Point size of text, Default: 4}
 
-\item{curvature}{Curvature of curved edges. The curve is a circle segment
-originating in a point that forms a triangle with the two connected points,
-with angles at the two connected points equal to \code{curvature}.
-To flip a curved edge, use a negative value for curvature. Default: 60}
+\item{curvature}{Deprecated. Was used to determine curvature of curved
+edges, which is now being optimized.}
 
-\item{angle}{Angle used to connect nodes by the top and bottom. Defaults to
-NULL, which means Euclidean distance is used to determine the shortest
-distance between node sides. A numeric value between 0-180 can be provided,
-where 0 means that only nodes with the same x-coordinates are connected
-top-to-bottom, and 180 means that all nodes are connected top-to-bottom.}
+\item{angle}{Deprecated. Was used to determine node connection points.}
 
 \item{fix_coord}{Whether or not to fix the aspect ratio of the graph.
 Does not work with multi-group or multilevel models.
-Default: FALSE.}
+Default: TRUE.}
 }
 \value{
 Object of class 'sem_graph'

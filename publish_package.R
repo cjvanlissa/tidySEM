@@ -63,10 +63,14 @@ if(FALSE){
   print(timings, row.names = FALSE)
 }
 Sys.setenv(
+  TIDYSEM_RUN_EVERYTHING = "false",
+  TIDYSEM_SHOW_RESULTS = "false",
   TIDYSEM_TEST_LOCAL = "true"
 )
 devtools::check()
 devtools::run_examples(run_dontrun = TRUE, run_donttest = TRUE)
+revdepcheck::revdep_reset()
+revdepcheck::revdep_check()
 devtools::check_win_devel()
 devtools::check_win_release()
 devtools::check_win_oldrelease()
