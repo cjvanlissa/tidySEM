@@ -69,6 +69,7 @@ Sys.setenv(
 )
 devtools::check()
 devtools::run_examples(run_dontrun = TRUE, run_donttest = TRUE)
+revdepcheck::revdep_check()
 devtools::check_win_devel()
 devtools::check_win_release()
 devtools::check_win_oldrelease()

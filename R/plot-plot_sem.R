@@ -835,11 +835,16 @@ prepare_graph.lavaan <- function(
   eval_env <- new.env(parent = parent.frame())
   eval_env$model <- model
 
+  # Getter calls are evaluated in the caller's environment so their arguments
+  # can refer to caller-local objects. Put the function object in the call head
+  # so resolving the getter does not depend on tidySEM being attached.
+  getter_env <- environment(prepare_graph.lavaan)
+
   # Construct getter calls without evaluating label.
   call_getter <- function(fun, args) {
 
     cl <- as.call(c(
-      list(as.name(fun), x = quote(model)),
+      list(get(fun, envir = getter_env), x = quote(model)),
       args
     ))
 
@@ -905,7 +910,7 @@ prepare_graph.MxModel <- function(model, ...) {
   if(!"layout" %in% names(cl)) cl[["layout"]] <- get_layout(tab)
   cl[["model"]] <- NULL
   cl[[1]] <- str2lang("tidySEM::prepare_graph")
-  eval.parent(cl)
+  eval(cl, envir = environment())
 }
 
 #' @method prepare_graph character
