@@ -406,8 +406,9 @@ prepare_graph.default <- function(edges = NULL,
     stop("Argument 'layout' must be a matrix or data.frame.")
   }
   if(inherits(layout, what = "data.frame")){
-    if (!all(c("name", "x", "y") %in% names(layout)))
-      stop("`layout` needs name, x, and y columns.")
+    if (!all(c("name", "x", "y") %in% names(layout))){
+      layout <- long_layout(layout)
+    }
   }
   if (inherits(layout, "matrix")){
     layout <- long_layout(layout)
