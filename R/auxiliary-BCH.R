@@ -150,7 +150,7 @@ lr_test <- function(x, compare = c("All", "A", "S", "F", "M", "Thresholds"), ...
   mod_test <- mod_base <- x
   for(m in mats){
     for(c in submods){
-      mod_base[[c]][[m]]$labels[,] <- paste0(m, letters[1:length(mod_base[[c]][[m]]$labels)])
+      mod_base[[c]][[m]]$labels[,] <- equality_labels(mod_base[[c]][[m]], m)
     }
   }
   mod_base <- OpenMx::omxAssignFirstParameters(mod_base)
@@ -160,8 +160,8 @@ lr_test <- function(x, compare = c("All", "A", "S", "F", "M", "Thresholds"), ...
   test_res <- do.call(rbind, lapply(1:nrow(tests), function(i){
     tmp <- mod_test
     for(m in mats){
-      tmp[[tests[i, 1]]][[m]]$labels[,] <- paste0(m, letters[1:length(tmp[[tests[i, 1]]][[m]]$labels)])
-      tmp[[tests[i, 2]]][[m]]$labels[,] <- paste0(m, letters[1:length(tmp[[tests[i, 1]]][[m]]$labels)])
+      tmp[[tests[i, 1]]][[m]]$labels[,] <- equality_labels(tmp[[tests[i, 1]]][[m]], m)
+      tmp[[tests[i, 2]]][[m]]$labels[,] <- equality_labels(tmp[[tests[i, 2]]][[m]], m)
     }
     tmp <- OpenMx::omxAssignFirstParameters(tmp)
     tmp <- run_mx(tmp)
@@ -178,6 +178,17 @@ lr_test <- function(x, compare = c("All", "A", "S", "F", "M", "Thresholds"), ...
                 pairwise = tests)
   class(tests) <- c("lr_test", class(tests))
   return(tests)
+}
+
+
+# One label per element; symmetric matrices share it across the diagonal
+equality_labels <- function(mat, name){
+  i <- row(mat$values)
+  j <- col(mat$values)
+  if(methods::is(mat, "SymmMatrix")){
+    return(matrix(paste(name, pmax(i, j), pmin(i, j), sep = "_"), nrow(i)))
+  }
+  matrix(paste(name, i, j, sep = "_"), nrow(i))
 }
 
 
