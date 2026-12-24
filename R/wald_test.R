@@ -66,6 +66,7 @@ wald_test <- function(x, hypothesis, ...){
   }
   if(!is.null(test_res)){
     if(!"F" %in% names(test_res)){
+      test_res <- test_res[, c("Df", "Chisq", "Pr..Chisq.")]
       names(test_res) <- c("df", "chisq", "p")
     } else {
       names(test_res)[match("Pr..F.", names(test_res))] <- c("p")
