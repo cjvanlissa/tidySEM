@@ -150,7 +150,12 @@ lr_test <- function(x, compare = c("All", "A", "S", "F", "M", "Thresholds"), ...
   mod_test <- mod_base <- x
   for(m in mats){
     for(c in submods){
-      mod_base[[c]][[m]]$labels[,] <- paste0(m, letters[1:length(mod_base[[c]][[m]]$labels)])
+      mat <- mod_base[[c]][[m]]
+      idx <- which(mat$free, arr.ind = TRUE)
+      if (nrow(idx)) {
+        mat$labels[idx] <- paste0(m, "_", which(mat$free))
+        mod_base[[c]][[m]] <- mat
+      }
     }
   }
   mod_base <- OpenMx::omxAssignFirstParameters(mod_base)
@@ -160,8 +165,11 @@ lr_test <- function(x, compare = c("All", "A", "S", "F", "M", "Thresholds"), ...
   test_res <- do.call(rbind, lapply(1:nrow(tests), function(i){
     tmp <- mod_test
     for(m in mats){
-      tmp[[tests[i, 1]]][[m]]$labels[,] <- paste0(m, letters[1:length(tmp[[tests[i, 1]]][[m]]$labels)])
-      tmp[[tests[i, 2]]][[m]]$labels[,] <- paste0(m, letters[1:length(tmp[[tests[i, 1]]][[m]]$labels)])
+      for (c in tests[i, 1:2]) {
+        mat <- tmp[[c]][[m]]
+        mat$labels[mat$free] <- paste0(m, "_", which(mat$free))
+        tmp[[c]][[m]] <- mat
+      }
     }
     tmp <- OpenMx::omxAssignFirstParameters(tmp)
     tmp <- run_mx(tmp)
