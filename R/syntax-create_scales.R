@@ -117,8 +117,11 @@ create_scales.data.frame <- function(x, keys.list, missing = TRUE, impute = "non
   table_descriptives$Reliability <- as.vector(scores$alpha)
   two_items <- table_descriptives$Items < 3
   if(any(two_items)){
-    table_descriptives$Reliability[two_items] <- sapply(keys.list[which(two_items)], function(this_scale){
-      spearman_brown(data[this_scale])
+    table_descriptives$Reliability[two_items] <- sapply(which(two_items), function(i){
+      items <- as.matrix(data[keys.list[[i]]])
+      reversed <- startsWith(use_keys[[i]], "-")
+      items[, reversed] <- -items[, reversed]
+      spearman_brown(items)
     })
   }
   table_descriptives$Interpret = interpret(as.vector(scores$alpha))
