@@ -85,7 +85,10 @@ run_mx.MxModel <- function(x, ...){
     x <- run_with_args(x = x, run_fun = "OpenMx::mxTryHard", run_args = run_args, ...)
   }
   # Use mxTryHardOrdinal if ordinal error is the problem
-  if(tryCatch({x$output[['maxRelativeOrdinalError']] > OpenMx::mxOption(x, "mvnRelEps")}, error = function(e){FALSE})){
+  if(isTRUE(tryCatch({
+    !is.null(x$output[['maxRelativeOrdinalError']]) &&
+      x$output[['maxRelativeOrdinalError']] > OpenMx::mxOption(x, "mvnRelEps")
+  }, error = function(e){FALSE}))){
     message("Larger ordinal error than expected. Trying `mxTryHardOrdinal()`.")
     x <- run_with_args(x = x, run_fun = "OpenMx::mxTryHardOrdinal", run_args = run_args, ...)
   }
