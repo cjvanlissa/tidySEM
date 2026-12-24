@@ -260,7 +260,7 @@ sum_postprob_mixture <- function(model){
 sum_mostlikely <- function(model = NULL, mostlikely = NULL){
   if(!is.null(mostlikely)){
     count <- table(mostlikely)
-    return(data.frame(class = paste0("class", unique(mostlikely)),
+    return(data.frame(class = paste0("class", names(count)),
                       count = count,
                       proportion = prop.table(count)))
   }
