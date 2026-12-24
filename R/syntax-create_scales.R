@@ -115,7 +115,7 @@ create_scales.data.frame <- function(x, keys.list, missing = TRUE, impute = "non
                               skew_kurtosis(scores$scores, verbose = FALSE, se = FALSE))
 
   table_descriptives$Reliability <- as.vector(scores$alpha)
-  two_items <- table_descriptives$Items < 3
+  two_items <- table_descriptives$Items == 2L
   if(any(two_items)){
     table_descriptives$Reliability[two_items] <- sapply(which(two_items), function(i){
       items <- as.matrix(data[keys.list[[i]]])

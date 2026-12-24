@@ -65,11 +65,17 @@ wald_test <- function(x, hypothesis, ...){
     }))
   }
   if(!is.null(test_res)){
+    # Find columns of car::linearHypothesis() in a robust manner.
+    p_col <- grep("^Pr", names(test_res), value = TRUE)
     if(!"F" %in% names(test_res)){
-      test_res <- test_res[, c("Df", "Chisq", "Pr..Chisq.")]
+      df_col <- intersect(c("Df", "df"), names(test_res))[1]
+      stat_col <- intersect(c("Chisq", "Chisq."), names(test_res))[1]
+      needed <- c(df_col, stat_col, p_col[1])
+      if(anyNA(needed)) stop("Could not identify the degrees of freedom, chi-square, and p-value columns returned by car::linearHypothesis().")
+      test_res <- test_res[, needed, drop = FALSE]
       names(test_res) <- c("df", "chisq", "p")
     } else {
-      names(test_res)[match("Pr..F.", names(test_res))] <- c("p")
+      if(length(p_col)) names(test_res)[match(p_col[1], names(test_res))] <- "p"
     }
   }
   out <- data.frame(Hypothesis = tryCatch(hyps$original_hypothesis, error = function(e){hypothesis}), test_res)
