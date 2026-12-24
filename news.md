@@ -1,6 +1,8 @@
 # tidySEM 0.3.1
 
 * Added update_graph() and graph_editor()
+* Bugfixes in lr_test(), create_scales(), wald_test(), 
+  class_prob(type = "sum.mostlikely")
 
 # tidySEM 0.3.0
 
