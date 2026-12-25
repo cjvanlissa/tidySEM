@@ -609,7 +609,9 @@ table_results.lavaan <- function(x, columns = c("label", "est_sig", "se", "pval"
   results <- two_to_one(results)
   # Apply digits
   fixed_parameters <- is.na(results$z)
-  value_columns <- names(results)[can_be_numeric(results)]
+  # block and level are indices, not estimates
+  value_columns <- setdiff(names(results)[can_be_numeric(results)],
+                           c("block", "level"))
   if(format_numeric){
     results[, value_columns] <- lapply(results[, value_columns],
                                        format_with_na, digits = digits, format = "f")
@@ -691,7 +693,9 @@ table_results.blavaan <- function(x, columns = c("label", "est_sig", "se", "pval
     results <- two_to_one(results)
     # Apply digits
     fixed_parameters <- is.na(results$z)
-    value_columns <- names(results)[can_be_numeric(results)]
+    # block and level are indices, not estimates
+    value_columns <- setdiff(names(results)[can_be_numeric(results)],
+                             c("block", "level"))
     if(format_numeric){
       results[, value_columns] <- lapply(results[, value_columns],
                                          format_with_na, digits = digits, format = "f")
