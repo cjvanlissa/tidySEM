@@ -128,9 +128,9 @@ descriptives.default <- function(x, ...) {
     missing = sum(is.na(x))/length(x),
     unique = tryCatch(length(tb), error = function(e){NA}),
     mode = tryCatch({
-      unname(tb[which.max(tb)])
+      if(length(tb)) unname(tb[which.max(tb)]) else NA
     }, error = function(e){NA}),
-    mode_value = tryCatch(names(tb)[which.max(tb)], error = function(e){NA}),
+    mode_value = tryCatch(if(length(tb)) names(tb)[which.max(tb)] else NA, error = function(e){NA}),
     v = tryCatch(var_cat(x), error = function(e){NA})
   )
 }
