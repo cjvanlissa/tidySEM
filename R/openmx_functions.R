@@ -131,6 +131,9 @@ as_ram.data.frame <- function(x, groups = NULL, data = NULL,
     stop("Not a valid lavaan parameter table.")
   }
 
+  # OpenMx constrains parameters with the same label by itself
+  x <- x[!is_label_constraint(x), , drop = FALSE]
+
   groupnames <- groups
   usedata <- !is.null(data)
 

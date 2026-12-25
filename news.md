@@ -3,6 +3,8 @@
 * Added update_graph() and graph_editor()
 * Bugfixes in lr_test(), create_scales(), wald_test(), 
   class_prob(type = "sum.mostlikely")
+* add_paths() constrains parameters with the same label to be equal, also in
+  'lavaan' models (#74)
 
 # tidySEM 0.3.0
 
