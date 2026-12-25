@@ -27,6 +27,8 @@ as_mplus.tidy_sem <- function(x, ...){
   if("level" %in% names(x$syntax)){
     stop("Develop")
   }
+  # Mplus constrains parameters with the same label by itself
+  x$syntax <- x$syntax[!is_label_constraint(x$syntax), , drop = FALSE]
   x$syntax$free_mplus <- !x$syntax$free == 0
   x$syntax$lhs <- gsub(".", "_", x$syntax$lhs, fixed = TRUE) # Watch out: labels like .p1. are affected
   x$syntax$rhs <- gsub(".", "_", x$syntax$rhs, fixed = TRUE)

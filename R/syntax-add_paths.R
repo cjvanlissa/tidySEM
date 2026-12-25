@@ -82,6 +82,8 @@ add_paths.default <- function(model, ...){ #, strict_check = TRUE
       stop("Model is not a valid lavaan parameterTable.", call. = FALSE)
     }
     #existing_pars <- max(unique(model$id))
+    # Equality constraints for shared labels are added again below
+    model <- model[!is_label_constraint(model), , drop = FALSE]
   }
   # If use_cols is NULL, use all lav_partable columns
   use_cols <- c("lhs", "op", "rhs", "block", "group", "free", "label", "ustart", "plabel")
@@ -168,7 +170,32 @@ add_paths.default <- function(model, ...){ #, strict_check = TRUE
     model_new <- tab
   }
 
-  return(model_new)
+  return(add_label_constraints(model_new))
+}
+
+# Constrain free parameters with the same label to be equal, with "==" rows
+# between their plabels, as lavaan::lavaanify() does
+add_label_constraints <- function(tab){
+  free <- which(tab$free != 0 & tab$label != "")
+  first <- free[match(tab$label[free], tab$label[free])]
+  dups <- first != free
+  if(!any(dups)) return(tab)
+  # "==" rows refer to plabels, which can be duplicated after merging
+  has_plabel <- which(tab$plabel != "")
+  tab$plabel[has_plabel] <- paste0(".p", seq_along(has_plabel), ".")
+  eq <- tab[free[dups], ]
+  eq$lhs <- tab$plabel[first[dups]]
+  eq$rhs <- tab$plabel[free[dups]]
+  eq$op <- "=="
+  eq$block <- eq$group <- eq$free <- 0
+  eq$label <- eq$plabel <- ""
+  eq$ustart <- NA
+  rbind(tab, eq)
+}
+
+# The "==" rows written by add_label_constraints()
+is_label_constraint <- function(tab){
+  tab$op == "==" & grepl("^\\.p\\d+\\.$", tab$lhs)
 }
 
 
