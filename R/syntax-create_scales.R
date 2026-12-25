@@ -124,7 +124,7 @@ create_scales.data.frame <- function(x, keys.list, missing = TRUE, impute = "non
       spearman_brown(items)
     })
   }
-  table_descriptives$Interpret = interpret(as.vector(scores$alpha))
+  table_descriptives$Interpret = interpret(table_descriptives$Reliability)
   if (!is.null(omega)) {
     omegas <- sapply(names(keys.list), function(scale_name){
       tryCatch(omega(data[keys.list[[scale_name]]])[[omega]],
