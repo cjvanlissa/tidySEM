@@ -167,7 +167,7 @@ table_fit.lavaan <- function(x, ...){
 
 .fitmeasuretable <- data.frame(
   newname = c("Parameters", "LL", "n", "AIC", "BIC", "Name", "df"),
-  lavaan = c("npar", "logl", "ntotal", "AIC", "BIC", "name", "df"),
+  lavaan = c("npar", "logl", "ntotal", "aic", "bic", "name", "df"),
   mx = c("estimatedParameters", "LogLik", "numObs", "AIC.Mx", "BIC.Mx", "Name", "degreesOfFreedom"),
   mplus = c("Parameters", "LL", "Observations", "AIC", "BIC", "Title", "DF")
 )
