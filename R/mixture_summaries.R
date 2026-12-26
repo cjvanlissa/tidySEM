@@ -250,6 +250,8 @@ sum_postprob_MxModel <- function(model){
 }
 
 sum_postprob_mixture <- function(model){
+  # A model with one class has no weights
+  if(num_classes(model) < 2L) return(sum_postprob_MxModel(model))
   weights_name <- model$expectation$weights
   priors <- prop.table(model[[weights_name]]$values)
   mix_names <- model$expectation$components
