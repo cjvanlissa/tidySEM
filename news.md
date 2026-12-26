@@ -5,6 +5,8 @@
   class_prob(type = "sum.mostlikely")
 * add_paths() constrains parameters with the same label to be equal, also in
   'lavaan' models (#74)
+* table_results() no longer formats the block and level of 'lavaan' models as
+  decimals, so multilevel nodes are named e.g. 'y1.1' instead of 'y1.1.00'
 
 # tidySEM 0.3.0
 
