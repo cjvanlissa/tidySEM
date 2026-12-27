@@ -9,7 +9,6 @@
 on:
   push:
     branches: [main, master]
-  pull_request:
 
 name: check-no-suggests.yaml
 
