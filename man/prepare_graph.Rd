@@ -5,6 +5,7 @@
 \alias{prepare_graph}
 \alias{prepare_graph.default}
 \alias{prepare_graph.lavaan}
+\alias{prepare_graph.lavaan.mi}
 \alias{prepare_graph.MxModel}
 \alias{prepare_graph.character}
 \alias{prepare_graph.mplus.model}
@@ -34,6 +35,8 @@ prepare_graph(...)
 )
 
 \method{prepare_graph}{lavaan}(model, edges = NULL, layout = NULL, nodes = NULL, ...)
+
+\method{prepare_graph}{lavaan.mi}(model, edges = NULL, layout = NULL, nodes = NULL, ...)
 
 \method{prepare_graph}{MxModel}(model, ...)
 

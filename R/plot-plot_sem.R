@@ -255,6 +255,11 @@ graph_sem.lavaan <- function(model,
 #' @export
 graph_sem.MxModel <- graph_sem.lavaan
 
+#' @method graph_sem lavaan.mi
+#' @rdname graph_sem
+#' @export
+graph_sem.lavaan.mi <- graph_sem.lavaan
+
 #' @method graph_sem mplus.model
 #' @rdname graph_sem
 #' @export
@@ -899,6 +904,12 @@ prepare_graph.lavaan <- function(
     args
   )
 }
+
+#' @method prepare_graph lavaan.mi
+#' @rdname prepare_graph
+#' @export
+prepare_graph.lavaan.mi <- prepare_graph.lavaan
+
 #' @method prepare_graph MxModel
 #' @rdname prepare_graph
 #' @export

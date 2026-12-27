@@ -32,6 +32,10 @@ get_layout.lavaan <- function(x, ..., layout_algorithm = "sem"){
   do.call(get_layout, Args)
 }
 
+#' @method get_layout lavaan.mi
+#' @export
+get_layout.lavaan.mi <- get_layout.lavaan
+
 #' @method get_layout mplus.model
 #' @export
 get_layout.mplus.model <- get_layout.lavaan
