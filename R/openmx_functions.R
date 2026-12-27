@@ -40,6 +40,11 @@ lsub <- function(x, replacement = NULL, pattern = "{C}", fixed = TRUE, ...){
 #'  \item Apply \code{\link[OpenMx]{mxModel}} to the resulting list of `mxPath`
 #'  and `mxMatrix` elements to create an `mxModel` using RAM specification.
 #' }
+#' If `fixed.x = TRUE` is passed on to \code{\link[lavaan]{lavaanify}}, the means
+#' and (co)variances of exogenous observed variables are fixed to their sample
+#' values, as in `lavaan`, and cases with missing values on these variables are
+#' dropped. The likelihood in `OpenMx` includes these variables, so its value
+#' differs from the one reported by `lavaan`.
 #' @param x An object for which a method exists, such as a \code{tidy_sem}
 #' object, or character vector describing the user-specified model using
 #' the lavaan model syntax.
@@ -323,6 +328,7 @@ as_ram.data.frame <- function(x, groups = NULL, data = NULL,
   # Add data if available
   if (usedata) {
     out <- mx_add_data(x = out, data = data, ...)
+    out <- fix_x(out)
   }
   out
 }

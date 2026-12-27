@@ -448,14 +448,9 @@ mx_mixture.character <- function(model,
     return(out)
   }
 
-  dots_asram <- names(dots)[
-    names(dots) %in% unique(c(
-      formalArgs(lavaan::lavaanify),
-      formalArgs(OpenMx::mxModel)
-    ))
+  dots_asram <- dots[
+    is_lav_option(dots) | names(dots) %in% formalArgs(OpenMx::mxModel)
   ]
-
-  dots_asram <- dots[dots_asram]
 
   model <- lsub(model, 1:classes)
 
@@ -547,10 +542,7 @@ mx_mixture.list <- function(model,
   if (all(vapply(model, inherits, logical(1), "character"))) {
 
     dots_asram <- dots[
-      names(dots) %in% unique(c(
-        formalArgs(lavaan::lavaanify),
-        formalArgs(OpenMx::mxModel)
-      ))
+      is_lav_option(dots) | names(dots) %in% formalArgs(OpenMx::mxModel)
     ]
 
     model <- lapply(seq_along(model), function(i) {
@@ -722,6 +714,7 @@ mixture_starts <- function(model,
   }
   stopifnot("mxModel is not a mixture model." = inherits(model@expectation, "MxExpectationMixture") | attr(model, "tidySEM") == "mixture")
   stopifnot("mxModel must contain data to determine starting values." = !(is.null(model@data) | is.null(model@data$observed)))
+  model <- fix_x(model)
   classes <- length(model@submodels)
   if(classes < 2){
     strts <- try({simple_starts(model, type = "ULS")})

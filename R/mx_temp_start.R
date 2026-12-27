@@ -22,7 +22,6 @@ simple_starts <- function (model, type = c("ULS", "DWLS"))
   newparams <- coef(wmodel)
   oldparams <- coef(model)
   model <- OpenMx::omxSetParameters(model, values = newparams, labels = names(oldparams))
-  model <- fix_x(wmodel = wmodel, model = model, multigroup = isMultiGroupModel)
   return(model)
 }
 
@@ -75,31 +74,86 @@ asdhelper <- function (model, subname = model@name, type)
 }
 
 
-fix_x <- function(wmodel, model, multigroup){
-  if(multigroup){
-    submNames <- names(model@submodels)
-    for(n in submNames){
-      model[[n]] <- fix_x(wmodel = wmodel[[n]], model = model[[n]], multigroup = FALSE)
-    }
-  } else {
-    obsvars <- wmodel$manifestVars
-    fixedvar <- !diag(wmodel$S$free)[obsvars]
-    zerovar <- diag(wmodel$S$values)[obsvars] == 0
-    if(any(fixedvar & zerovar)){
-      diag(model$S$values)[which(fixedvar & zerovar)] <- diag(wmodel$data$observedStats$cov)[which(fixedvar & zerovar)]
-    }
-    # fixedvcov <- !wmodel$S$free[obsvars, obsvars]
-    # zerovcov <- wmodel$S$values[obsvars, obsvars] == 0
-    # if(any(fixedvcov & zerovcov)){
-    #   model$S$values[fixedvcov & zerovcov] <- wmodel$data$observedStats$cov[fixedvcov & zerovcov]
-    # }
-    # fixedmeans <- !wmodel$M$free[1, obsvars]
-    # zeromeans <- wmodel$M$values[1, obsvars] == 0
-    # if(any(fixedmeans & zeromeans)){
-    #   model$M$values[1, fixedmeans & zeromeans] <- wmodel$data$observedStats$means[fixedmeans & zeromeans]
-    # }
+# With fixed.x = TRUE, the variances of exogenous variables are fixed to zero,
+# until their sample values are known. Fix the means and (co)variances of these
+# variables to the sample values. As in lavaan, this requires complete data.
+fix_x <- function(model){
+  if(is.null(model$data)){
+    for(n in names(model@submodels)) model[[n]] <- fix_x(model[[n]])
+    return(model)
   }
-  return(model)
+  # The data can belong to the model, or to all classes of a mixture model
+  vars <- lapply(c(list(model), model@submodels), function(m){
+    x <- exogenous(m, model$data$observed)
+    if(length(x) > 0) x[diag(m$S$values)[x] == 0]
+  })
+  if(length(unlist(vars)) == 0) return(model)
+  complete <- stats::complete.cases(model$data$observed[unique(unlist(vars))])
+  if(!all(complete)){
+    warning("Dropped ", sum(!complete), " cases with missing values on ",
+            "exogenous variables. Use fixed.x = FALSE to retain these cases.",
+            call. = FALSE)
+    model@data@observed <- model$data$observed[complete, , drop = FALSE]
+    model@data@numObs <- sum(complete)
+  }
+  model <- fix_x_values(model, vars[[1]], model$data)
+  for(i in seq_along(model@submodels)){
+    model@submodels[[i]] <- fix_x_values(model@submodels[[i]], vars[[i+1]], model$data)
+  }
+  model
+}
+
+fix_x_values <- function(model, vars, data){
+  if(length(vars) == 0) return(model)
+  x <- sample_moments(data, vars)
+  S <- is_fixed(model$S)[vars, vars] & model$S$values[vars, vars] == 0
+  model$S$values[vars, vars][S] <- x$S[S]
+  if(!is.null(model[["M"]])){
+    M <- is_fixed(model$M)[1, vars] & model$M$values[1, vars] == 0
+    model$M$values[1, vars][M] <- x$M[M]
+  }
+  model
+}
+
+# Number of means and (co)variances of exogenous variables that are fixed to
+# their sample values
+n_fixed_x <- function(model){
+  if(is.null(model$data)){
+    return(sum(vapply(model@submodels, n_fixed_x, numeric(1))))
+  }
+  vars <- exogenous(model, model$data$observed)
+  if(length(vars) == 0) return(0)
+  x <- sample_moments(model$data, vars)
+  same <- function(mat, value) is_fixed(mat) & abs(mat$values - value) < 1e-8
+  S <- same(model$S[vars, vars], x$S)
+  exo <- which(diag(S))
+  S <- S[exo, exo, drop = FALSE]
+  M <- if(is.null(model[["M"]])) FALSE else same(model$M[1, vars], x$M)[exo]
+  sum(S[lower.tri(S, diag = TRUE)], M)
+}
+
+is_fixed <- function(mat) !mat$free & is.na(mat$labels)
+
+# Observed variables that have a fixed variance, and no predictors
+exogenous <- function(model, data){
+  if(!inherits(model$expectation, "MxExpectationRAM")) return(character(0))
+  is_num <- vapply(data, is.numeric, logical(1))
+  vars <- intersect(model$manifestVars, names(data)[is_num])
+  no_predictors <- rowSums(!is_fixed(model$A) | model$A$values != 0) == 0
+  vars[no_predictors[vars] & diag(is_fixed(model$S))[vars]]
+}
+
+sample_moments <- function(data, vars){
+  x <- as.matrix(data$observed[vars])
+  weights <- rep(1, nrow(x))
+  if(isTRUE(data$weight %in% names(data$observed))){
+    weights <- data$observed[[data$weight]]
+  }
+  weights <- weights / sum(weights)
+  means <- colSums(weights * x)
+  x <- sweep(x, 2, means)
+  covs <- crossprod(x, weights * x)
+  list(S = (covs + t(covs)) / 2, M = means) # Exactly symmetric
 }
 
 

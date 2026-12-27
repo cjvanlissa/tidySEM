@@ -50,6 +50,7 @@ run_mx.MxModel <- function(x, ...){
   if(!is.null(dots[["data"]])){
     x <- mx_add_data(x, ...)
   }
+  x <- fix_x(x)
 
   # Default run function and arguments
   run_fun <- "OpenMx::mxRun"
