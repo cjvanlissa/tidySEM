@@ -810,16 +810,18 @@ mixture_starts <- function(model,
     }
   }
   strts_vals <- try(OpenMx::mxRun(strts, silent = TRUE, suppressWarnings = TRUE), silent = TRUE)
-  if(inherits(strts_vals, "try-error")){
-    if(grepl("omxAssignFirstParameters", attr(strts_vals, "condition"), fixed = TRUE)){
-      strts <- OpenMx::omxAssignFirstParameters(strts)
-      strts_vals <- try(OpenMx::mxRun(strts, silent = TRUE, suppressWarnings = TRUE))
-    } else {
-      strts_vals <- try(OpenMx::mxTryHard(strts, extraTries = 100,
-                              silent = TRUE,
-                              verbose = FALSE,
-                              bestInitsOutput = FALSE))
-    }
+  if(inherits(strts_vals, "try-error") &&
+     grepl("omxAssignFirstParameters", attr(strts_vals, "condition"), fixed = TRUE)){
+    strts <- OpenMx::omxAssignFirstParameters(strts)
+    strts_vals <- try(OpenMx::mxRun(strts, silent = TRUE, suppressWarnings = TRUE), silent = TRUE)
+  }
+  status_code <- if(inherits(strts_vals, "try-error")) NULL else strts_vals$output$status$code
+  if(inherits(strts_vals, "try-error") ||
+     (length(status_code) == 1L && !is.na(status_code) && !(status_code %in% c(0L, 1L)))){
+    strts_vals <- try(OpenMx::mxTryHard(strts, extraTries = 100,
+                            silent = TRUE,
+                            verbose = FALSE,
+                            bestInitsOutput = FALSE), silent = TRUE)
   }
 
   if(inherits(strts_vals, "try-error")){
