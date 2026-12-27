@@ -1,3 +1,60 @@
+# The first starting values at which the likelihood can be computed
+admissible_starts <- function(model){
+  starts <- list(
+    function() regression_starts(model),
+    # Equality constraints and missing values can make covariances inadmissible
+    function() regression_starts(model, covariances = FALSE),
+    function() simple_starts(model, type = "ULS")
+  )
+  for(start in starts){
+    out <- start()
+    once <- OpenMx::mxModel(out, OpenMx::mxComputeOnce("fitfunction", "fit"))
+    fit <- try(OpenMx::mxRun(once, silent = TRUE)$output$fit, silent = TRUE)
+    if(isTRUE(is.finite(fit))) break
+  }
+  out
+}
+
+# Starting values from regressions, in which one indicator represents each latent
+# variable
+regression_starts <- function(model, covariances = TRUE){
+  for(n in names(model@submodels)){
+    model[[n]] <- regression_starts(model[[n]], covariances)
+  }
+  data <- model$data$observed
+  if(is.data.frame(data) & !is.null(model[["A"]])){
+    weights <- model$data$weight
+    weights <- if(isTRUE(weights %in% names(data))) data[[weights]] else rep(1, nrow(data))
+    paths <- model$A$free | model$A$values != 0
+    for(i in seq_along(model@latentVars)){ # Repeat for higher order factors
+      for(v in setdiff(model@latentVars, names(data))){
+        indicators <- intersect(rownames(paths)[paths[, v]], names(data))
+        if(length(indicators) == 0) next
+        # Use an indicator with a fixed loading, if there is one
+        free <- model$A$free[indicators, v]
+        marker <- indicators[order(free)][1]
+        loading <- if(all(free)) 1 else model$A$values[marker, v]
+        # The mean of latent variables is zero, unless it is a parameter
+        center <- !isTRUE(model$M$free[1, v])
+        data[[v]] <- numeric_scores(data[[marker]], weights, center) / loading
+      }
+    }
+    model <- mx_starts_auxiliary(model, data, weights, covariances = covariances)
+  }
+  # Parameters with the same label must have the same starting value
+  OpenMx::omxAssignFirstParameters(model)
+}
+
+# Ordinal variables get a mean of zero and a variance of one
+numeric_scores <- function(x, weights, center = FALSE){
+  scores <- as.numeric(x)
+  mom <- weighted_moments(data.frame(scores), weights)
+  if(is.null(mom)) return(scores)
+  if(center | is.ordered(x)) scores <- scores - mom$mean
+  if(is.ordered(x)) scores <- scores / sqrt(mom$cov[1])
+  scores
+}
+
 simple_starts <- function (model, type = c("ULS", "DWLS"))
 {
   type <- type[1]
@@ -106,7 +163,8 @@ fix_x <- function(wmodel, model, multigroup){
 #' @importFrom stats lm.wfit weighted.mean
 mx_starts_auxiliary <- function(model, data, weights,
                              alpha = 0.5,
-                             min_variance = 1e-3) {
+                             min_variance = 1e-3,
+                             covariances = TRUE) {
 
   stopifnot(
     inherits(model, "MxModel"),
@@ -121,8 +179,8 @@ mx_starts_auxiliary <- function(model, data, weights,
     weights[] <- 1
   }
 
-  # All manifest variables
-  vars <- intersect(model@manifestVars, names(data))
+  # All variables in the data, which can include scores for latent variables
+  vars <- intersect(c(model@manifestVars, model@latentVars), names(data))
 
   continuous <- vars[vapply(
     data[vars],
@@ -142,6 +200,30 @@ mx_starts_auxiliary <- function(model, data, weights,
     for (v in ordinal) {
 
       thresholds <- thrsh[[v]]
+
+      # Regression of a response with a residual variance of one
+      predictors <- continuous[
+        model$A$free[v, continuous] | model$A$values[v, continuous] != 0
+      ]
+      fit <- if (length(predictors)) weighted_regression(
+        y = numeric_scores(data[[v]], weights),
+        X = data[predictors],
+        w = weights,
+        min_variance = .2)
+
+      if (!is.null(fit)) {
+
+        slopes <- fit$coefficients[predictors] / sqrt(fit$variance)
+        use <- model$A$free[v, predictors] & is.finite(slopes)
+        model$A$values[v, predictors[use]] <- slopes[use]
+
+        # Thresholds that reproduce the proportions of the categories
+        mom <- weighted_moments(
+          as.matrix(data[predictors]) %*% model$A$values[v, predictors],
+          weights
+        )
+        thresholds <- thresholds * sqrt(1 + mom$cov[1]) + mom$mean
+      }
 
       if ("Thresholds" %in% names(model@matrices)) {
 
@@ -169,6 +251,16 @@ mx_starts_auxiliary <- function(model, data, weights,
   residuals <- list()
   for (v in continuous) {
 
+    # The minimum is a proportion of the variance of variables on a small scale
+    mom <- weighted_moments(
+      data[v], weights
+    )
+
+    if (is.null(mom)) next
+
+    minimum <- min_variance
+    if (mom$cov[1] > 0) minimum <- minimum * min(1, mom$cov[1])
+
     # Predictors of v, based on RAM A matrix
     predictors <- continuous[
       vapply(
@@ -181,19 +273,13 @@ mx_starts_auxiliary <- function(model, data, weights,
     if (!length(predictors)) {
 
       # Intercept-only model
-      mom <- weighted_moments(
-        data[v], weights
-      )
-
-      if (is.null(mom)) next
-
       if (isTRUE(model$M$free[1, v])) {
         model$M$values[1, v] <- mom$mean[v]
       }
 
       if (isTRUE(model$S$free[v, v])) {
         model$S$values[v, v] <- max(
-          mom$cov[v, v], min_variance
+          mom$cov[v, v], minimum
         )
       }
 
@@ -206,7 +292,7 @@ mx_starts_auxiliary <- function(model, data, weights,
         y = data[[v]],
         X = data[predictors],
         w = weights,
-        min_variance = min_variance)
+        min_variance = minimum)
 
       if (is.null(fit)) next
 
@@ -245,7 +331,7 @@ mx_starts_auxiliary <- function(model, data, weights,
   }
 
   # Initialize residual covariances
-  if ("S" %in% names(model@matrices)) {
+  if (covariances && "S" %in% names(model@matrices)) {
 
     for (i in seq_along(continuous)) {
       for (j in seq_len(i - 1L)) {

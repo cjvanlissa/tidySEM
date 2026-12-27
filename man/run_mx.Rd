@@ -19,8 +19,9 @@ to their final values.
 This convenience function runs objects for which a method exists
 using OpenMx, with sensible defaults. It is intended for use with
 \code{tidySEM}. For instance, it will convert a \code{tidySEM} object to
-a \code{mxModel} and run it, and it will try to ensure convergence for
-mixture models created using \code{\link{mx_mixture}}.
+a \code{mxModel} and run it, determine starting values if the model has none,
+and try to ensure convergence for mixture models created using
+\code{\link{mx_mixture}}.
 Knowledgeable users may want to run models manually.
 }
 \examples{
