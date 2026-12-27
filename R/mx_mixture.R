@@ -806,7 +806,7 @@ mixture_starts <- function(model,
   not_pd <- sapply(subnamz, function(n){ any(eigen(strts[[n]]$matrices$S$values)$values < 0)})
   if(any(not_pd)){
     for(n in names(not_pd)[not_pd]){
-      strts[[n]][["S"]]$values <- Matrix::nearPD(strts[[n]][["S"]]$values, keepDiag = TRUE, maxit = 10000)$mat
+      strts[[n]][["S"]]$values <- near_pd_s(strts[[n]][["S"]]$values)
     }
   }
   strts_vals <- try(OpenMx::mxRun(strts, silent = TRUE, suppressWarnings = TRUE), silent = TRUE)
@@ -836,6 +836,27 @@ mixture_starts <- function(model,
   return(model)
 }
 
+near_pd_s <- function(x, maxit = 10000L) {
+  dnames <- dimnames(x)
+  out <- x
+  active <- !(diag(x) == 0 & rowSums(abs(x)) == 0 & colSums(abs(x)) == 0)
+  if (!any(active)) {
+    return(out)
+  }
+  sub <- x[active, active, drop = FALSE]
+  keep_diag <- all(diag(sub) > 0)
+  res <- Matrix::nearPD(
+    sub,
+    keepDiag = keep_diag,
+    doSym = TRUE,
+    base.matrix = TRUE,
+    maxit = maxit
+  )$mat
+  res <- 0.5 * (res + t(res))
+  out[active, active] <- res
+  dimnames(out) <- dnames
+  out
+}
 
 estimate_mx_mixture <- function(model,
                                 classes = NULL,
