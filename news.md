@@ -3,6 +3,8 @@
 * Added update_graph() and graph_editor()
 * Bugfixes in lr_test(), create_scales(), wald_test(), 
   class_prob(type = "sum.mostlikely")
+* table_fit() names the information criteria of 'lavaan' models AIC and BIC,
+  as for other model types, so that ic_weights() works on them
 * add_paths() constrains parameters with the same label to be equal, also in
   'lavaan' models (#74)
 * table_results() no longer formats the block and level of 'lavaan' models as
