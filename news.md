@@ -5,6 +5,8 @@
   class_prob(type = "sum.mostlikely")
 * table_fit() names the information criteria of 'lavaan' models AIC and BIC,
   as for other model types, so that ic_weights() works on them
+* Plots of 'dagitty' objects use all node positions stored in the object, are no
+  longer upside down, and follow a user-specified layout (#139)
 * add_paths() constrains parameters with the same label to be equal, also in
   'lavaan' models (#74)
 * table_results() no longer formats the block and level of 'lavaan' models as
