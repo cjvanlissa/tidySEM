@@ -127,7 +127,7 @@ add_paths.default <- function(model, ...){ #, strict_check = TRUE
   modlstr <- gsub("\\s{0,}(~|1|\\*~)", "\\1", modlstr)
   tab <- lavParseModelString(paste0(unlist(dots), collapse = ";"), as.data.frame. = TRUE)
   # Convert to lavaan
-  tab <- do.call(tidysem_lavaanify, c(list(model = tab), Args_lav))
+  tab <- do.call(lavaanify, c(list(model = tab), Args_lav))
   # Drop == rows
   tab <- tab[!tab$op == "==", , drop = FALSE]
   tab$free[!tab$free==0] <- 1
@@ -137,6 +137,9 @@ add_paths.default <- function(model, ...){ #, strict_check = TRUE
 
 
   if(!is.null(model_old)){
+    # The mean and variance of variables with thresholds are fixed in tab
+    ordinal <- model_old$lhs %in% tab$lhs[tab$op == "|"]
+    model_old <- model_old[!(ordinal & is_free_moment(model_old)), ]
     model_old$pid <- get_pid(model_old)
     tab$pid <- get_pid(tab)
     new_pids <- tab$pid[!tab$pid %in% model_old$pid]
@@ -158,7 +161,10 @@ add_paths.default <- function(model, ...){ #, strict_check = TRUE
     # Remove rows where operator changed
     model_old$newopid <- get_pid(model_old, c("lhs", "rhs", "block"))
     tab$newopid <- get_pid(tab, c("lhs", "rhs", "block"))
-    these <- tab$newopid %in% model_old$newopid
+    # Scaling factors have the same variables as variances
+    tab$newopid[tab$op == "~*~"] <- NA
+    model_old$newopid[model_old$op == "~*~"] <- NA
+    these <- tab$newopid %in% na.omit(model_old$newopid)
     if(any(these)){
       remove_plabels <- model_old$plabel[model_old$newopid %in% tab$newopid[these]]
       retain_rows <- apply(model_old, 1, function(x){!any(x %in% remove_plabels)})
@@ -171,6 +177,27 @@ add_paths.default <- function(model, ...){ #, strict_check = TRUE
   }
 
   return(add_label_constraints(model_new))
+}
+
+# Free means and variances without a label
+is_free_moment <- function(tab){
+  tab$free != 0 & tab$label == "" &
+    (tab$op == "~1" | (tab$op == "~~" & tab$lhs == tab$rhs))
+}
+
+# Add thresholds for observed variables that are ordered, unless these are
+# exogenous or already have thresholds
+add_thresholds <- function(tab, data, ordered = NULL){
+  vars <- intersect(lavaan::lavNames(tab, "ov.nox"), names(data))
+  vars <- setdiff(vars, tab$lhs[tab$op == "|"])
+  if(!isTRUE(ordered)){
+    vars <- vars[vapply(data[vars], is.ordered, logical(1)) | vars %in% ordered]
+  }
+  if(length(vars) == 0) return(tab)
+  categories <- vapply(data[vars], function(x){
+    if(is.factor(x)) nlevels(x) else length(unique(na.omit(x)))
+  }, integer(1))
+  add_paths(tab, thresh(categories - 1), ngroups = max(1, tab$group))
 }
 
 # Constrain free parameters with the same label to be equal, with "==" rows
@@ -203,27 +230,6 @@ get_pid <- function(tab, pidcols = c("lhs", "rhs", "op", "block", "label")){
   apply(tab[, pidcols], 1, function(x){paste0(c(sort(x[c("lhs", "rhs")]), x[!names(x) %in% c("lhs", "rhs")]), collapse = "_X_")})
 }
 
-
-tidysem_lavaanify <- function(..., data = NULL){
-  cl <- match.call()
-  if(!is.null(data)) cl[["data"]] <- NULL
-  cl[[1L]] <- str2lang("lavaan::lavaanify")
-  x <- eval.parent(cl)
-  if(!is.null(data)){
-    obs <- lavaan::lavNames(x, type = "ov")
-    ord <- sapply(data[obs], inherits, "ordered")
-    cats <- sapply(data[obs], inherits, "factor") & !ord
-    if(any(ord)){
-      thres <- sapply(data[obs[ord]], function(i){length(levels(i))})-1
-      thres <- thresh(thres)
-      cl[["model"]] <- thres
-      thres <- eval.parent(cl)
-      x <- x[-which(x$op %in% c("~1", "|", "~*~", "~~") & x$lhs %in% obs[ord] & x$user == 0), ]
-      x <- lav_partable_merge(x, thres, remove.duplicated = TRUE, fromLast = FALSE, warn = FALSE)
-    }
-  }
-  return(x)
-}
 
 #' @importFrom stats runif
 update_thresholds <- function(x, ...){

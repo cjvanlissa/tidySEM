@@ -22,6 +22,8 @@ This function is a wrapper for the \code{\link[lavaan]{lavaan}}
 estimating functions. By default, the wrapper uses \code{\link[lavaan]{sem}},
 but users can also specify \code{\link[lavaan]{lavaan}},
 \code{\link[lavaan]{cfa}}, or \code{\link[lavaan]{growth}}.
+Thresholds are added for dependent variables and indicators that are ordered
+factors, or that are specified in the argument \code{ordered}.
 }
 \examples{
 library(lavaan)

@@ -17,7 +17,9 @@ Character vector.
 \description{
 Final stage in the 'tidySEM' workflow for syntax generation:
 Convert the \code{tidy_sem} object to \code{lavaan} syntax in tabular format
-(see \code{\link[lavaan]{model.syntax}}).
+(see \code{\link[lavaan]{model.syntax}}). If the object contains data,
+thresholds are added for dependent variables and indicators that are ordered
+factors, or that are specified in the argument \code{ordered}.
 }
 \examples{
 mod <- list(syntax = structure(list(lhs = "x", op = "~", rhs = "y",
