@@ -1,6 +1,11 @@
 # tidySEM 0.3.1
 
 * Added update_graph() and graph_editor()
+* as_ram(), add_paths(), and measurement() pass options like fixed.x and std.lv
+  on to 'lavaan' 0.7, which renamed them; these options were ignored
+* run_mx() and table_fit() support models created with as_ram(fixed.x = TRUE);
+  the means and (co)variances of exogenous variables are fixed to their sample
+  values (#65)
 * Bugfixes in lr_test(), create_scales(), wald_test(), 
   class_prob(type = "sum.mostlikely")
 * table_fit() names the information criteria of 'lavaan' models AIC and BIC,

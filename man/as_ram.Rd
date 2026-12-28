@@ -47,6 +47,11 @@ thresholds.
 \item Apply \code{\link[OpenMx]{mxModel}} to the resulting list of \code{mxPath}
 and \code{mxMatrix} elements to create an \code{mxModel} using RAM specification.
 }
+If \code{fixed.x = TRUE} is passed on to \code{\link[lavaan]{lavaanify}}, the means
+and (co)variances of exogenous observed variables are fixed to their sample
+values, as in \code{lavaan}, and cases with missing values on these variables are
+dropped. The likelihood in \code{OpenMx} includes these variables, so its value
+differs from the one reported by \code{lavaan}.
 }
 \examples{
 as_ram("y ~ x")

@@ -86,7 +86,7 @@ add_paths.default <- function(model, ...){ #, strict_check = TRUE
     model <- model[!is_label_constraint(model), , drop = FALSE]
   }
   # If use_cols is NULL, use all lav_partable columns
-  use_cols <- c("lhs", "op", "rhs", "block", "group", "free", "label", "ustart", "plabel")
+  use_cols <- c("lhs", "op", "rhs", "block", "group", "free", "exo", "label", "ustart", "plabel")
   if(is.null(use_cols)){
     use_cols <- names(lav_partable_complete(data.frame("lhs" = NA, "op" = NA, "rhs" = NA)))
   } else {
@@ -100,7 +100,7 @@ add_paths.default <- function(model, ...){ #, strict_check = TRUE
   # Clean dots
   Args_lav <- lav_from_dots(...)
   dots <- list(...)
-  dots[names(Args_lav)] <- NULL
+  dots <- dots[!is_lav_option(dots)]
   # Now, check syntax arguments
   is_char <- sapply(dots, inherits, "character")
   if(any(!is_char)){

@@ -68,6 +68,14 @@ calc_fitindices_MxModel <- function(model, ...) {
   out <- tryCatch({
     suppressMessages({
       satmod <- OpenMx::mxRefModels(model, run = TRUE)
+      # Exogenous variables fixed to their sample values are not restrictions
+      n_fixed <- n_fixed_x(model)
+      if(n_fixed > 0){
+        satmod <- lapply(satmod, function(ref){
+          ref <- summary(ref)
+          list(ref$Minus2LogLikelihood, ref$degreesOfFreedom + n_fixed)
+        })
+      }
       summary(model, refModels = satmod)
     })
   },
