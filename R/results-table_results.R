@@ -537,7 +537,9 @@ table_results.lavaan <- function(x, columns = c("label", "est_sig", "se", "pval"
   user_specified <- (user_specified$free != 0 | !is.na(user_specified$ustart))
 
   rename_dict <- c("pvalue" = "pval")
-  pars_unst <- parameterEstimates(x)
+  # Pool the estimates of multiply imputed data
+  mi <- inherits(x, "lavaan.mi")
+  pars_unst <- if(mi) lavaan.mi::parameterEstimates.mi(x) else parameterEstimates(x)
   if("label" %in% names(pars_unst)){
      names(pars_unst)[names(pars_unst) == "label"] <- "lavaan_label"
   }
@@ -577,10 +579,10 @@ table_results.lavaan <- function(x, columns = c("label", "est_sig", "se", "pval"
   cl[["sig"]] <- pars_unst$pval
   cl[[1L]] <- str2lang("tidySEM::est_sig")
   pars_unst$est_sig <- eval(cl)
-  pars_unst[c("z", "ci.lower", "ci.upper")] <- NULL
+  pars_unst[c("z", "t", "df", "ci.lower", "ci.upper")] <- NULL
 
   # Std
-  pars_std <- standardizedsolution(x)
+  pars_std <- if(mi) lavaan.mi::standardizedSolution.mi(x) else standardizedsolution(x)
   names(pars_std)[match(names(rename_dict), names(pars_std))] <- rename_dict[names(rename_dict) %in% names(pars_std)]
   # Call conf_int
   cl <- match.call()

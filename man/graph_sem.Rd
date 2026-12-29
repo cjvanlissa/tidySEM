@@ -6,6 +6,7 @@
 \alias{graph_sem.default}
 \alias{graph_sem.lavaan}
 \alias{graph_sem.MxModel}
+\alias{graph_sem.lavaan.mi}
 \alias{graph_sem.mplus.model}
 \alias{graph_sem.igraph}
 \alias{graph_sem.character}
@@ -37,6 +38,8 @@ graph_sem(...)
 \method{graph_sem}{lavaan}(model, edges = NULL, layout = NULL, nodes = NULL, ...)
 
 \method{graph_sem}{MxModel}(model, edges = NULL, layout = NULL, nodes = NULL, ...)
+
+\method{graph_sem}{lavaan.mi}(model, edges = NULL, layout = NULL, nodes = NULL, ...)
 
 \method{graph_sem}{mplus.model}(model, edges = NULL, layout = NULL, nodes = NULL, ...)
 

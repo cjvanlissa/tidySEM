@@ -12,6 +12,8 @@
   as for other model types, so that ic_weights() works on them
 * add_paths() constrains parameters with the same label to be equal, also in
   'lavaan' models (#74)
+* table_results(), get_nodes(), get_edges(), get_layout(), prepare_graph(), and
+  graph_sem() support models of package 'lavaan.mi' (#123)
 * table_results() no longer formats the block and level of 'lavaan' models as
   decimals, so multilevel nodes are named e.g. 'y1.1' instead of 'y1.1.00'
 

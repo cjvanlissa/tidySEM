@@ -65,6 +65,7 @@ Suggests:
     OpenMx (>= 2.21.13),
     rmarkdown,
     blavaan,
+    lavaan.mi,
     bain,
     future,
     igraph (>= 2.0.0),
