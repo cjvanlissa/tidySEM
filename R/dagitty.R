@@ -1,4 +1,5 @@
 #' @method get_layout dagitty
+#' @importFrom stats dist
 #' @export
 get_layout.dagitty <- function(x, ..., rows = NULL){
   if (requireNamespace("dagitty", quietly = TRUE)) {
@@ -8,16 +9,15 @@ get_layout.dagitty <- function(x, ..., rows = NULL){
       lo_graph <- dagitty::coordinates(dagitty::graphLayout(x))
       lo$x[is.na(lo$x)] <- lo_graph$x[is.na(lo$x)]
       lo$y[is.na(lo$y)] <- lo_graph$y[is.na(lo$y)]
-      out <- data.frame(name = names(lo$x), do.call(cbind, lo))
-      rownames(out) <- NULL
-      class(out) <- c("tidy_layout", class(out))
-    } else {
-      out <- matrix(nrow = max(lo$y) + 1, ncol = max(lo$x) + 1)
-      for(v in names(lo$x)){
-        out[lo$y[v] + 1, lo$x[v] + 1] <- v
-      }
-      class(out) <- c("layout_matrix", class(out))
     }
+    # The y-axis of dagitty points down
+    out <- data.frame(name = names(lo$x), x = unname(lo$x), y = -unname(lo$y))
+    # Its units are arbitrary; place the nearest nodes one row or column apart
+    distance <- dist(out[c("x", "y")], method = "maximum")
+    if(any(distance > 0)){
+      out[c("x", "y")] <- out[c("x", "y")] / min(distance[distance > 0])
+    }
+    class(out) <- c("tidy_layout", class(out))
     return(out)
   } else {
     message("Dependency 'dagitty' is not available.")
@@ -91,6 +91,8 @@ get_nodes.dagitty <- function(x, label = "est", ...){
       if("label" %in% names(nods)){
         nods$label[is.na(nods$label)] <- nods$name[is.na(nods$label)]
       }
+      # Positions are obtained by get_layout()
+      nods <- nods[, !names(nods) %in% c("x", "y"), drop = FALSE]
       nods$shape <- "none"
     class(nods) <- c("tidy_nodes", class(nods))
     return(nods)
@@ -115,8 +117,8 @@ parse_dag_properties <- function(x){
   sects <- lapply(sects, function(i){
     splt <- regmatches(i, regexpr("=", i), invert = TRUE)[[1]]
     nm <- splt[1]
-    # Catch tags
-    if(nm %in% c("exposure", "outcome", "unobserved", "latent")){
+    # Tags have no value, e.g., exposure or adjusted
+    if(length(splt) == 1){
       out <- data.frame(TRUE)
       names(out) <- nm
       return(out)
