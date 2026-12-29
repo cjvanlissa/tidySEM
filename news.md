@@ -18,6 +18,10 @@
   graph_sem() support models of package 'lavaan.mi' (#123)
 * table_results() no longer formats the block and level of 'lavaan' models as
   decimals, so multilevel nodes are named e.g. 'y1.1' instead of 'y1.1.00'
+* run_mx() determines starting values from regressions. Models of variables with
+  different scales, and models with ordered variables and covariates, no longer
+  stop or end in a wrong solution. BCH() no longer warns that the covariance
+  matrix of dummy variables is non-positive definite (#104)
 
 # tidySEM 0.3.0
 
