@@ -179,7 +179,7 @@ run_lavaan <- function(x, ...){
 run_lavaan.tidy_sem <- function(x, ...){
   cl <- match.call()
   cl[[1L]] <- str2lang("lavaan::lavaan")
-  cl[["model"]] <- as_lavaan(x)
+  cl[["model"]] <- as_lavaan(x, ...)
   cl[["x"]] <- NULL
   cl[["data"]] <- x$data
   eval.parent(cl)

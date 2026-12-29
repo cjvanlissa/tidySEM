@@ -16,7 +16,8 @@ categories.}
 }
 \value{
 A matrix with the appropriate dimensions for the threshold matrix for
-\code{df}, see \code{\link[OpenMx:mxThreshold]{OpenMx::mxThreshold()}}.
+\code{df}, see \code{\link[OpenMx:mxThreshold]{OpenMx::mxThreshold()}}. Variables
+with fewer categories have missing values in the last rows.
 }
 \description{
 Get quantiles based on empirical normal distribution of data.

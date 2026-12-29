@@ -8,6 +8,12 @@
   values (#65)
 * Bugfixes in lr_test(), create_scales(), wald_test(), 
   class_prob(type = "sum.mostlikely")
+* Models with ordered dependent variables or indicators can be estimated with
+  estimate_lavaan(), run_lavaan(), estimate_mx(), and run_mx(). These functions,
+  and as_ram() with argument 'data', add thresholds; add_paths() also accepts
+  thresholds for variables that are already in the model (#32)
+* mx_data_quantiles() returns missing values for variables with fewer
+  categories, instead of repeated quantiles and a warning
 * table_fit() names the information criteria of 'lavaan' models AIC and BIC,
   as for other model types, so that ic_weights() works on them
 * Plots of 'dagitty' objects use all node positions stored in the object, are no

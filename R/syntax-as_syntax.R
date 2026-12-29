@@ -85,7 +85,9 @@ as_mplus.tidy_sem <- function(x, ...){
 #' @title Convert tidy_sem to 'lavaan' syntax
 #' @description Final stage in the 'tidySEM' workflow for syntax generation:
 #' Convert the \code{tidy_sem} object to \code{lavaan} syntax in tabular format
-#' (see \code{\link[lavaan]{model.syntax}}).
+#' (see \code{\link[lavaan]{model.syntax}}). If the object contains data,
+#' thresholds are added for dependent variables and indicators that are ordered
+#' factors, or that are specified in the argument \code{ordered}.
 #' @param x An object of class \code{tidy_sem}
 #' @param ... Additional parameters to be passed to and from functions.
 #' @return Character vector.
@@ -105,27 +107,15 @@ as_lavaan <- function(x, ...){
 #' @method as_lavaan tidy_sem
 #' @export
 #' @importFrom lavaan mplus2lavaan.modelSyntax
-as_lavaan.tidy_sem <- function(x, ...){
-  if(!has_syntax(x)){
-    return(NULL)
-  } else {
-    return(x$syntax)
+as_lavaan.tidy_sem <- function(x, ordered = NULL, ...){
+  if(!has_syntax(x)) return(NULL)
+  tab <- add_thresholds(x$syntax, x$data, ordered)
+  # With thresholds, lavaan conditions on fixed exogenous variables by default
+  conditional <- unlist(list(...)[c("conditional.x", "conditional_x")])
+  if(any(tab$op == "|") & !is.null(tab$exo) & !isFALSE(conditional)){
+    tab$exo[tab$op == "~" & tab$rhs %in% tab$lhs[tab$exo == 1]] <- 1
   }
-
-  tab <- x$syntax
-  free_values <- rep(0, nrow(tab))
-  tab$free <- as.logical(tab$free)
-  free_values[tab$free] <- 1:sum(tab$free)
-  names(tab)[match("value", names(tab))] <- "ustart"
-  tab$ustart[tab$free] <- NA
-  tab$free <- free_values
-  # if(any(c("group", "level") %in% names(tab))){
-  #   stop("Develop")
-  # }
-  drop_args <- eval(formals(check_lav_tab)$lav_names)
-  drop_args <- drop_args[!names(drop_args) == ""]
-  drop_args <- which(names(tab) %in% drop_args)
-  tab[, -drop_args]
+  tab
 }
 
 # as_lavaan.tidy_sem3 <- function(x, ...){

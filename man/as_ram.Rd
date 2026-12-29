@@ -19,7 +19,8 @@ the lavaan model syntax.}
 \item{groups}{Character, either corresponding to the name of a column in
 \code{data}, or else a vector of group names.}
 
-\item{data}{Optional, a \code{data.frame} which is added to the model.}
+\item{data}{Optional, a \code{data.frame} which is added to the model. Thresholds
+are added for dependent variables and indicators that are ordered factors.}
 
 \item{threshold_method}{Character, one of \code{c("mxThreshold", "mx_deviances")}.
 Method used to specify thresholds for ordinal indicators. See the

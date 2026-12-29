@@ -85,9 +85,6 @@ as_ram.character <- function(x, groups = NULL, data = NULL, ...) {
   args <- Args_lav
   args$model <- x
 
-  # data is not an argument to lavaanify()
-  args$data <- NULL
-
   if (!is.null(groups)) {
     args$ngroups <- if (length(groups) == 1L && !is.null(data)) {
       length(unique(data[[groups]]))
@@ -96,7 +93,7 @@ as_ram.character <- function(x, groups = NULL, data = NULL, ...) {
     }
   }
 
-  x <- do.call(tidysem_lavaanify, args)
+  x <- do.call(lavaanify, args)
 
   as_ram(
     x = x,
@@ -123,7 +120,8 @@ as_ram.tidy_sem <- function(x, ...) {
 #' @method as_ram data.frame
 #' @param groups Character, either corresponding to the name of a column in
 #' `data`, or else a vector of group names.
-#' @param data Optional, a `data.frame` which is added to the model.
+#' @param data Optional, a `data.frame` which is added to the model. Thresholds
+#' are added for dependent variables and indicators that are ordered factors.
 #' @param threshold_method Character, one of `c("mxThreshold", "mx_deviances")`.
 #' Method used to specify thresholds for ordinal indicators. See the
 #' `mxThreshold` function in the `OpenMx` package, and
@@ -135,6 +133,8 @@ as_ram.data.frame <- function(x, groups = NULL, data = NULL,
   if (!all(c("lhs", "rhs", "op", "free", "ustart") %in% names(x))) {
     stop("Not a valid lavaan parameter table.")
   }
+
+  x <- add_thresholds(x, data)
 
   # OpenMx constrains parameters with the same label by itself
   x <- x[!is_label_constraint(x), , drop = FALSE]

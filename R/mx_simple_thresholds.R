@@ -534,7 +534,8 @@ mx_deviances <- function(
 #' @param alpha Continuity correction for ordinal variables, in case of missing
 #' categories.
 #' @return A matrix with the appropriate dimensions for the threshold matrix for
-#' `df`, see \code{\link[OpenMx:mxThreshold]{OpenMx::mxThreshold()}}.
+#' `df`, see \code{\link[OpenMx:mxThreshold]{OpenMx::mxThreshold()}}. Variables
+#' with fewer categories have missing values in the last rows.
 #' @examples
 #' set.seed(1)
 #' df <- data.frame(X = ordered(sample(c(1:4), size = 100, replace = TRUE,
@@ -545,7 +546,7 @@ mx_data_quantiles <- function(df, weights = NULL, alpha = .5){
   isordered <- sapply(df, inherits, what = "ordered")
   if(any(!isordered)) stop("All variables provided to mx_data_quantiles() must be ordered categorical.")
   if(is.null(weights)) weights <- rep(1, nrow(df))
-  vals <- data.frame(do.call(cbind, lapply(df, function(y){
+  vals <- lapply(df, function(y){
     J <- nlevels(y)
     if (J < 2L) {
       stop("Ordinal variable must have at least two levels.")
@@ -565,7 +566,8 @@ mx_data_quantiles <- function(df, weights = NULL, alpha = .5){
 
     # Probit thresholds
     stats::qnorm(cumprobs)
-  })))
+  })
+  vals <- data.frame(lapply(vals, `length<-`, max(lengths(vals))))
   colnames(vals) <- names(df)
   return(vals)
 }

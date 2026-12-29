@@ -19,7 +19,7 @@ estimate_mx <- function(x, ...){
   if(!has_data(x)) return(NULL)
   if(!has_syntax(x)) return(NULL)
   Args <- c(list(
-    x = as_ram(x$syntax),
+    x = as_ram(as_lavaan(x)),
     data = x$data),
     list(...))
   do.call(run_mx, Args)
@@ -31,6 +31,8 @@ estimate_mx <- function(x, ...){
 #' estimating functions. By default, the wrapper uses \code{\link[lavaan]{sem}},
 #' but users can also specify \code{\link[lavaan]{lavaan}},
 #' \code{\link[lavaan]{cfa}}, or \code{\link[lavaan]{growth}}.
+#' Thresholds are added for dependent variables and indicators that are ordered
+#' factors, or that are specified in the argument \code{ordered}.
 #' @param x An object of class \code{tidy_sem}.
 #' @param func The \code{\link[lavaan]{lavaan}} modeling function to invoke,
 #' Default: 'sem'.
@@ -49,7 +51,7 @@ estimate_lavaan <- function(x, func = "sem", ...){
   if(!has_data(x)) return(NULL)
   if(!has_syntax(x)) return(NULL)
   Args <- c(list(
-    model = x$syntax, #do.call(as_lavaan, list(x = x))
+    model = as_lavaan(x, ...),
     data = x$data),
     list(...))
   do.call(func, Args)
